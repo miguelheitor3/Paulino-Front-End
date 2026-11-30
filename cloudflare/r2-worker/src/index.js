@@ -17,7 +17,7 @@ function corsHeaders(request, env) {
   if (!allowed.includes(origin)) return null;
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -58,6 +58,35 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/private-objects/")) {
+      const auth = await validarAdmin(request, env);
+      if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+      let chave;
+      try { chave = decodeURIComponent(url.pathname.slice("/private-objects/".length)); }
+      catch { return responseJson({ error: "Caminho de arquivo inválido." }, 400, cors); }
+      if (!validarChave(chave)) return responseJson({ error: "Caminho de arquivo inválido." }, 400, cors);
+
+      if (request.method === "PUT") {
+        const tamanhoDeclarado = request.headers.get("Content-Length");
+        if (tamanhoDeclarado && Number(tamanhoDeclarado) > MAX_UPLOAD_BYTES) return responseJson({ error: "O arquivo deve ter até 50 MB." }, 413, cors);
+        const arquivo = await request.arrayBuffer();
+        if (!arquivo.byteLength || arquivo.byteLength > MAX_UPLOAD_BYTES) return responseJson({ error: "Arquivo vazio ou maior que 50 MB." }, arquivo.byteLength ? 413 : 400, cors);
+        await env.IMOVEIS_PRIVATE.put(chave, arquivo, { httpMetadata: { contentType: request.headers.get("Content-Type") || "image/jpeg" } });
+        return responseJson({ ok: true, key: chave }, 201, cors);
+      }
+
+      if (request.method === "GET") {
+        const objeto = await env.IMOVEIS_PRIVATE.get(chave);
+        if (!objeto) return responseJson({ error: "Foto não encontrada." }, 404, cors);
+        return new Response(objeto.body, { headers: { ...cors, "Content-Type": objeto.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, no-store" } });
+      }
+
+      if (request.method === "DELETE") {
+        await env.IMOVEIS_PRIVATE.delete(chave);
+        return responseJson({ ok: true, deleted: 1 }, 200, cors);
+      }
+    }
+
     if (request.method === "PUT" && url.pathname.startsWith("/objects/")) {
       const auth = await validarAdmin(request, env);
       if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);

@@ -1568,6 +1568,19 @@ tr:last-child td{
       </section>
 
       <section class="form-section">
+        <h3 class="form-section-heading"><span>🔒</span>Foto da frente da casa (uso interno)</h3>
+        <div class="form-grid full">
+          <div>
+            <label for="f-foto-frente">Foto da frente da casa</label>
+            <p class="fotos-existentes-info">Visível somente para administradores. Não aparece no anúncio público.</p>
+            <div id="foto-frente-preview" style="margin:8px 0;"></div>
+            <input id="f-foto-frente" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+            <label class="check-row" style="margin-top:10px;"><input id="f-remover-frente" type="checkbox"><span>Remover foto da frente atual</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
       <h3 class="form-section-heading"><span>🔒</span>Informações internas e opções</h3>
 
       <div class="check-row">
@@ -3316,6 +3329,64 @@ async function uploadFotos(arquivos, imovelId) {
   return caminhos;
 }
 
+async function requisicaoFotoFrente(chave, opcoes = {}) {
+  if (!window.R2_WORKER_URL) throw new Error("O Worker do R2 ainda não foi configurado.");
+  const { data, error } = await sb.auth.getSession();
+  if (error || !data?.session?.access_token) throw new Error("Entre novamente para acessar a foto da frente.");
+  const url = `${window.R2_WORKER_URL.replace(/\/$/, "")}/private-objects/${chave.split("/").map(encodeURIComponent).join("/")}`;
+  const resposta = await fetch(url, { ...opcoes, headers: { Authorization: `Bearer ${data.session.access_token}`, ...(opcoes.headers || {}) } });
+  if (!resposta.ok) {
+    const detalhe = await resposta.json().catch(() => ({}));
+    throw new Error(detalhe.error || `Falha ao acessar foto (HTTP ${resposta.status}).`);
+  }
+  return resposta;
+}
+
+let fotoFrentePreviewUrl = "";
+let fotoFrentePreviewVersao = 0;
+function renderizarFotoFrente(chave) {
+  const versao = ++fotoFrentePreviewVersao;
+  const area = document.getElementById("foto-frente-preview");
+  if (fotoFrentePreviewUrl) URL.revokeObjectURL(fotoFrentePreviewUrl);
+  fotoFrentePreviewUrl = "";
+  area.textContent = "";
+  const arquivo = document.getElementById("f-foto-frente").files?.[0];
+  if (arquivo) {
+    fotoFrentePreviewUrl = URL.createObjectURL(arquivo);
+    area.innerHTML = `<img src="${fotoFrentePreviewUrl}" alt="Prévia da foto da frente" style="max-width:320px;max-height:220px;border-radius:8px;object-fit:cover;">`;
+  } else if (chave) {
+    area.textContent = "Carregando foto privada…";
+    requisicaoFotoFrente(chave).then(resposta => resposta.blob()).then(blob => {
+      if (versao === fotoFrentePreviewVersao && document.getElementById("f-foto-frente").files.length === 0) {
+        fotoFrentePreviewUrl = URL.createObjectURL(blob);
+        area.innerHTML = `<img src="${fotoFrentePreviewUrl}" alt="Foto da frente da casa" style="max-width:320px;max-height:220px;border-radius:8px;object-fit:cover;">`;
+      }
+    }).catch(error => { if (versao === fotoFrentePreviewVersao) area.textContent = `Não foi possível carregar a foto privada: ${error.message}`; });
+  }
+}
+
+async function gravarFotoFrente(imovelId, caminhoAnterior) {
+  const input = document.getElementById("f-foto-frente");
+  const remover = document.getElementById("f-remover-frente").checked;
+  let caminho = caminhoAnterior || null;
+  if (input.files?.[0]) {
+    const { arquivo, extensao } = await prepararImagemParaUpload(input.files[0]);
+    caminho = `${imovelId}/frente-${Date.now()}-${crypto.randomUUID()}.${extensao}`;
+    await requisicaoFotoFrente(caminho, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: arquivo });
+  } else if (remover) {
+    caminho = null;
+  } else {
+    return;
+  }
+
+  const { error } = await sb.from("imoveis").update({ foto_frente: caminho }).eq("id", imovelId);
+  if (error) {
+    if (caminho && caminho !== caminhoAnterior) await requisicaoFotoFrente(caminho, { method: "DELETE" }).catch(() => {});
+    throw error;
+  }
+  if (caminhoAnterior && caminhoAnterior !== caminho) await requisicaoFotoFrente(caminhoAnterior, { method: "DELETE" }).catch(error => console.warn("Não foi possível remover a foto privada anterior:", error));
+}
+
 
 
 /* ==============================================================
@@ -3617,6 +3688,9 @@ async function salvarImovel(ev) {
         throw fotosError;
       }
 
+      btn.textContent = "Salvando foto da frente...";
+      await gravarFotoFrente(editandoId, existente.foto_frente);
+
       mostrarMsg(
         "Imóvel atualizado com sucesso.",
         "ok"
@@ -3685,6 +3759,9 @@ async function salvarImovel(ev) {
         }
       }
 
+      btn.textContent = "Salvando foto da frente...";
+      await gravarFotoFrente(novoId, null);
+
       novoImovelSalvoId = novoId;
 
       mostrarMsg(
@@ -3744,6 +3821,10 @@ function editarImovel(id) {
 
   editandoId =
     im.id;
+
+  document.getElementById("f-foto-frente").value = "";
+  document.getElementById("f-remover-frente").checked = false;
+  renderizarFotoFrente(im.foto_frente || "");
 
   form.titulo.value =
     im.titulo || "";
@@ -3891,6 +3972,9 @@ function cancelarEdicao() {
     null;
 
   form.reset();
+  document.getElementById("f-foto-frente").value = "";
+  document.getElementById("f-remover-frente").checked = false;
+  renderizarFotoFrente("");
 
   document.getElementById("aceita_animal").checked = false;
   document.getElementById("aceita_financiamento").checked = false;
@@ -4061,6 +4145,11 @@ async function excluirImovel(
 
       }
 
+    }
+
+    if (im.foto_frente) {
+      try { await requisicaoFotoFrente(im.foto_frente, { method: "DELETE" }); }
+      catch (storageError) { console.warn("Registro excluído, mas houve erro ao remover a foto privada:", storageError); }
     }
 
     if (
@@ -5678,6 +5767,18 @@ form.addEventListener(
   "submit",
   salvarImovel
 );
+
+document.getElementById("f-foto-frente").addEventListener("change", () => {
+  document.getElementById("f-remover-frente").checked = false;
+  renderizarFotoFrente("");
+});
+
+document.getElementById("f-remover-frente").addEventListener("change", event => {
+  if (event.target.checked) {
+    document.getElementById("f-foto-frente").value = "";
+    renderizarFotoFrente("");
+  }
+});
 
 form.tipo.addEventListener(
   "change",

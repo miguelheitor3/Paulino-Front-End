@@ -10,3 +10,7 @@ ALLOWED_ORIGINS = "https://www.paulinoimobiliaria.com.br,https://paulinoimobilia
 [[r2_buckets]]
 binding = "IMOVEIS"
 bucket_name = "imoveis"
+
+[[r2_buckets]]
+binding = "IMOVEIS_PRIVATE"
+bucket_name = "imoveis-privado"
