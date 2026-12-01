@@ -949,7 +949,7 @@
       <a href="index.html?finalidade=Alugar#resultados">Alugar</a>
       <a href="index.html?tipo=Terreno#resultados">Terrenos</a>
       <a href="https://wa.me/5535998848963?text=Ol%C3%A1%2C%20gostaria%20de%20negociar%20um%20im%C3%B3vel." target="_blank" rel="noopener">Negociar imóvel</a>
-      <a href="https://wa.me/5535998848963?text=Ol%C3%A1!%20Quero%20falar%20sobre%20financiamento%20de%20um%20im%C3%B3vel." target="_blank" rel="noopener">Financiamento</a>
+      <a href="https://wa.me/553597097389?text=Ol%C3%A1!%20Quero%20falar%20sobre%20financiamento%20de%20um%20im%C3%B3vel." target="_blank" rel="noopener">Financiamento</a>
       <a class="mobile-nav-contact" href="https://wa.me/5535998848963" target="_blank" rel="noopener">Falar no WhatsApp</a>
       <button class="mobile-nav-login" type="button">Entrar</button>
     </nav>
@@ -1517,7 +1517,15 @@ async function compartilharImovel(){
     ? `${imovelAtual.titulo} — Paulino Imóveis`
     : document.title;
 
-  const texto=`Confira este imóvel: ${titulo}`;
+  const localidade=[imovelAtual?.condominio,imovelAtual?.bairro,imovelAtual?.distrito,imovelAtual?.cidade]
+    .filter(Boolean)
+    .join(", ");
+  const descricao=String(imovelAtual?.descricao||"").trim();
+  const texto=[
+    `Confira este imóvel: ${titulo}`,
+    localidade ? `📍 ${localidade}` : "",
+    descricao ? `\n${descricao}` : ""
+  ].filter(Boolean).join("\n");
 
   const ehDispositivoMovel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
@@ -1537,12 +1545,13 @@ async function compartilharImovel(){
     }
   }
 
-  // No computador (ou se o compartilhamento nativo falhar), copia o link.
+  // No computador, copia uma mensagem com a localidade e o link do imóvel.
+  const mensagemCompartilhamento=`${texto}\n${url}`;
   let copiado=false;
 
   try{
     if(navigator.clipboard && window.isSecureContext){
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(mensagemCompartilhamento);
       copiado=true;
     }
   }catch(error){
@@ -1553,7 +1562,7 @@ async function compartilharImovel(){
   if(!copiado){
     try{
       const textarea=document.createElement("textarea");
-      textarea.value=url;
+      textarea.value=mensagemCompartilhamento;
       textarea.setAttribute("readonly","");
       textarea.style.position="fixed";
       textarea.style.left="-9999px";
@@ -1569,8 +1578,8 @@ async function compartilharImovel(){
   }
 
   if(copiado){
-    btn.innerHTML=`<span>✓ Link copiado!</span>`;
-    btn.setAttribute("aria-label","Link do imóvel copiado");
+    btn.innerHTML=`<span>✓ Mensagem copiada!</span>`;
+    btn.setAttribute("aria-label","Mensagem do imóvel copiada");
     setTimeout(()=>{
       if(btn){
         btn.innerHTML=textoOriginal;
