@@ -1171,7 +1171,7 @@ tr:last-child td{
         <span class="kpi-icon">☁️</span>
         <div class="kpi-label">Armazenamento</div>
         <div class="kpi-value" id="kpi-r2-storage">Carregando…</div>
-        <div class="kpi-sub" id="kpi-r2-storage-sub">Uso atual dos buckets do site · franquia R2 de 10 GB-mês</div>
+        <div class="kpi-sub" id="kpi-r2-storage-sub">Consultando…</div>
       </div>
 
     </div>
@@ -1183,7 +1183,7 @@ tr:last-child td{
       </nav>
 
       <div class="dashboard-content">
-        <section class="dashboard-section" id="dashboard-section-properties">
+        <section class="dashboard-section active" id="dashboard-section-properties">
           <h2 class="dashboard-section-title">Imóveis</h2>
     <!-- Gráficos -->
     <div class="charts-grid">
@@ -5060,11 +5060,8 @@ async function carregarUsoArmazenamentoR2() {
     });
     const resultado = await resposta.json().catch(() => ({}));
     if (!resposta.ok) throw new Error(resultado.error || "Não foi possível consultar o armazenamento.");
-    const limite = Number(resultado.limitBytes) || 10_000_000_000;
-    const percentual = limite ? (Number(resultado.bytes || 0) / limite) * 100 : 0;
-    valorEl.textContent = `${formatarBytes(resultado.bytes)} / ${(limite / 1_000_000_000).toLocaleString("pt-BR")} GB`;
-    const horario = new Intl.DateTimeFormat("pt-BR", { dateStyle:"short", timeStyle:"short" }).format(new Date(resultado.checkedAt));
-    subtituloEl.textContent = `${percentual.toLocaleString("pt-BR", { maximumFractionDigits:1 })}% da franquia como referência · ${(Number(resultado.objects) || 0).toLocaleString("pt-BR")} arquivos · atualizado ${horario}`;
+    valorEl.textContent = formatarBytes(resultado.bytes);
+    subtituloEl.textContent = `${(Number(resultado.objects) || 0).toLocaleString("pt-BR")} arquivos`;
   } catch (error) {
     valorEl.textContent = "Indisponível";
     subtituloEl.textContent = error?.message || "Não foi possível consultar o R2.";
