@@ -209,6 +209,39 @@ h2{
   background:#fff;
 }
 
+.property-form-tabs{
+  display:flex;
+  gap:6px;
+  margin:4px 0 16px;
+  padding:6px;
+  overflow-x:auto;
+  background:#f7f9f7;
+  border:1px solid var(--line);
+  border-radius:10px;
+  scrollbar-width:thin;
+}
+
+.property-form-tabs button{
+  flex:0 0 auto;
+  min-height:38px;
+  padding:9px 12px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--ink-soft);
+  font:700 12px Archivo,sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.property-form-tabs button:hover,
+.property-form-tabs button.active{
+  background:#e8efea;
+  color:var(--green);
+}
+
+.form-section[hidden]{display:none!important;}
+
 .form-section-heading{
   display:flex;
   align-items:center;
@@ -1323,7 +1356,7 @@ tr:last-child td{
       style="display:none;"
     ></div>
 
-    <form id="form-imovel">
+    <form id="form-imovel" novalidate>
 
       <input
         type="hidden"
@@ -1331,7 +1364,18 @@ tr:last-child td{
         id="f-id"
       >
 
-      <section class="form-section">
+      <nav class="property-form-tabs" aria-label="Seções do formulário do imóvel">
+        <button class="active" type="button" data-form-section-index="0">🏠 Identificação</button>
+        <button type="button" data-form-section-index="1">📍 Localização</button>
+        <button type="button" data-form-section-index="2">💰 Preço e áreas</button>
+        <button type="button" data-form-section-index="3">📐 Características</button>
+        <button type="button" data-form-section-index="4">✍️ Descrição</button>
+        <button type="button" data-form-section-index="5">📷 Fotos e vídeos</button>
+        <button type="button" data-form-section-index="6">🔒 Foto interna</button>
+        <button type="button" data-form-section-index="7">⚙️ Informações internas</button>
+      </nav>
+
+      <section class="form-section active">
         <h3 class="form-section-heading"><span>🏠</span>Identificação do imóvel</h3>
 
       <div class="form-grid">
@@ -1379,7 +1423,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
         <h3 class="form-section-heading"><span>📍</span>Localização</h3>
       <div class="form-grid">
 
@@ -1458,7 +1502,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
         <h3 class="form-section-heading"><span>💰</span>Preço e áreas</h3>
       <div class="form-grid">
 
@@ -1512,7 +1556,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
         <h3 class="form-section-heading"><span>📐</span>Características do imóvel</h3>
       <div class="form-grid">
 
@@ -1559,7 +1603,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
         <h3 class="form-section-heading"><span>✍️</span>Descrição para publicação</h3>
       <div class="form-grid full">
 
@@ -1595,7 +1639,7 @@ tr:last-child td{
            FOTOS DO IMÓVEL (existentes + recém-adicionadas)
            ======================================================== -->
 
-      <section class="form-section">
+      <section class="form-section" hidden>
       <h3 class="form-section-heading"><span>📷</span>Fotos e vídeos do imóvel</h3>
 
       <div
@@ -1677,7 +1721,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
         <h3 class="form-section-heading"><span>🔒</span>Foto da frente da casa (uso interno)</h3>
         <div class="form-grid full">
           <div>
@@ -1690,7 +1734,7 @@ tr:last-child td{
         </div>
       </section>
 
-      <section class="form-section">
+      <section class="form-section" hidden>
       <h3 class="form-section-heading"><span>🔒</span>Informações internas e opções</h3>
 
       <div class="check-row">
@@ -2638,6 +2682,38 @@ const app =
 
 const form =
   document.getElementById("form-imovel");
+
+const secoesFormularioImovel = [...form.querySelectorAll(".form-section")];
+const botoesSecaoFormulario = [...form.querySelectorAll("[data-form-section-index]")];
+
+function ativarSecaoFormularioImovel(indice) {
+  secoesFormularioImovel.forEach((secao, i) => { secao.hidden = i !== indice; });
+  botoesSecaoFormulario.forEach((botao, i) => {
+    const ativa = i === indice;
+    botao.classList.toggle("active", ativa);
+    botao.setAttribute("aria-current", ativa ? "step" : "false");
+  });
+}
+
+botoesSecaoFormulario.forEach(botao => {
+  botao.addEventListener("click", () => {
+    ativarSecaoFormularioImovel(Number(botao.dataset.formSectionIndex));
+  });
+});
+
+form.addEventListener("submit", event => {
+  const campoInvalido = [...form.elements].find(campo =>
+    typeof campo.checkValidity === "function" && !campo.checkValidity()
+  );
+  if (!campoInvalido) return;
+  event.preventDefault();
+  const secao = campoInvalido.closest(".form-section");
+  if (secao) {
+    const indice = secoesFormularioImovel.indexOf(secao);
+    if (indice >= 0) ativarSecaoFormularioImovel(indice);
+  }
+  requestAnimationFrame(() => campoInvalido.reportValidity());
+}, true);
 
 const fileInput =
   document.getElementById("f-fotos");
