@@ -633,37 +633,37 @@ tr:last-child td{
 }
 
 .dashboard-layout{
-  display:grid;
-  grid-template-columns:190px minmax(0,1fr);
-  gap:20px;
-  align-items:start;
+  display:block;
 }
 
-.dashboard-side-nav{
-  position:sticky;
-  top:18px;
-  display:grid;
-  gap:7px;
-  padding:10px;
+.dashboard-analytics-nav{
+  display:flex;
+  gap:8px;
+  margin:0 0 16px;
+  padding:6px;
+  width:max-content;
+  max-width:100%;
+  overflow-x:auto;
   background:#fff;
   border:1px solid var(--line);
   border-radius:12px;
 }
 
-.dashboard-side-nav button{
-  padding:11px 12px;
+.dashboard-analytics-nav button{
+  flex:0 0 auto;
+  padding:10px 15px;
   border:0;
   border-radius:8px;
   background:transparent;
   color:var(--ink-soft);
-  text-align:left;
+  text-align:center;
   font:700 13px Archivo,sans-serif;
   cursor:pointer;
   transition:background .15s ease,color .15s ease;
 }
 
-.dashboard-side-nav button:hover,
-.dashboard-side-nav button.active{
+.dashboard-analytics-nav button:hover,
+.dashboard-analytics-nav button.active{
   background:#e8efea;
   color:var(--green);
 }
@@ -836,9 +836,8 @@ tr:last-child td{
     grid-template-columns:1fr;
   }
 
-  .dashboard-layout{grid-template-columns:1fr;gap:12px;}
-  .dashboard-side-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr));}
-  .dashboard-side-nav button{text-align:center;padding:10px 6px;}
+  .dashboard-analytics-nav{width:100%;}
+  .dashboard-analytics-nav button{flex:1 0 auto;padding:10px 8px;}
 
 }
 
@@ -1130,17 +1129,6 @@ tr:last-child td{
       <p>Indicadores da carteira e dos clientes, atualizados ao carregar o painel.</p>
     </div>
 
-    <div class="dashboard-layout">
-      <nav class="dashboard-side-nav" aria-label="Seções do dashboard">
-        <button class="active" type="button" data-dashboard-section="overview">📊 Visão geral</button>
-        <button type="button" data-dashboard-section="properties">🏠 Imóveis</button>
-        <button type="button" data-dashboard-section="clients">👥 Clientes</button>
-      </nav>
-
-      <div class="dashboard-content">
-        <section class="dashboard-section active" id="dashboard-section-overview">
-          <h2 class="dashboard-section-title">Visão geral</h2>
-
     <!-- KPIs -->
     <div class="kpi-grid">
 
@@ -1188,8 +1176,13 @@ tr:last-child td{
 
     </div>
 
-        </section>
+    <div class="dashboard-layout">
+      <nav class="dashboard-analytics-nav" aria-label="Gráficos do dashboard">
+        <button class="active" type="button" data-dashboard-section="properties">🏠 Imóveis</button>
+        <button type="button" data-dashboard-section="clients">👥 Clientes</button>
+      </nav>
 
+      <div class="dashboard-content">
         <section class="dashboard-section" id="dashboard-section-properties">
           <h2 class="dashboard-section-title">Imóveis</h2>
     <!-- Gráficos -->
