@@ -1188,6 +1188,38 @@ tr:last-child td{
 
     </div>
 
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <h3>Clientes por interesse</h3>
+        <div class="chart-sub" id="chart-leads-tipo-sub">Distribuição entre compra, aluguel e financiamento</div>
+        <div class="chart-wrap">
+          <canvas id="chart-leads-tipo"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Situação dos clientes</h3>
+        <div class="chart-sub" id="chart-leads-status-sub">Acompanhe o andamento dos atendimentos</div>
+        <div class="chart-wrap">
+          <canvas id="chart-leads-status"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="charts-grid full">
+
+      <div class="chart-card">
+        <h3>Novos clientes e interessados</h3>
+        <div class="chart-sub" id="chart-leads-evolucao-sub">Novos cadastros na base nos últimos 12 meses</div>
+        <div class="chart-wrap tall">
+          <canvas id="chart-leads-evolucao"></canvas>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 
 
@@ -2261,11 +2293,13 @@ async function carregarLeads() {
     const result = await requisicaoLeads("/api/admin/leads?limit=500");
     leadsCache = Array.isArray(result.leads) ? result.leads : [];
     leadsCarregados = true;
+    renderizarGraficosLeadsDashboard(leadsCache);
     const statusEl = document.getElementById("leads-status");
     if (statusEl) statusEl.style.display = "none";
     renderizarLeads();
   } catch (error) {
     leadsCarregados = false;
+    renderizarGraficosLeadsDashboard([], true);
     if (lista) lista.innerHTML = `<div class="lead-error">${escapeHtml(error?.message || "Não foi possível carregar os cadastros.")}</div>`;
   }
 }
@@ -5367,7 +5401,7 @@ function renderizarGraficoTopViews(lista) {
       datasets:[{
         label:"Visualizações",
         data:valores,
-        backgroundColor:"#C81E2C",
+        backgroundColor:"#3E7C59",
         borderRadius:6,
         maxBarThickness:22
       }]
@@ -5383,6 +5417,80 @@ function renderizarGraficoTopViews(lista) {
     }
   });
 
+}
+
+function atualizarSubtituloGraficoLeads(id, texto) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = texto;
+}
+
+function renderizarGraficosLeadsDashboard(leads, erro = false) {
+  const mensagem = erro ? "Não foi possível carregar os clientes. Abra a aba Clientes para tentar novamente." : "Carregando dados dos clientes…";
+  if (!leadsCarregados && !erro) {
+    ["chart-leads-tipo-sub", "chart-leads-status-sub", "chart-leads-evolucao-sub"].forEach(id => atualizarSubtituloGraficoLeads(id, mensagem));
+    return;
+  }
+
+  if (erro) {
+    ["chart-leads-tipo-sub", "chart-leads-status-sub", "chart-leads-evolucao-sub"].forEach(id => atualizarSubtituloGraficoLeads(id, mensagem));
+    return;
+  }
+
+  atualizarSubtituloGraficoLeads("chart-leads-tipo-sub", `${leads.length.toLocaleString("pt-BR")} cadastro(s) na base`);
+  atualizarSubtituloGraficoLeads("chart-leads-status-sub", "Cadastros agrupados pela etapa atual do atendimento");
+  atualizarSubtituloGraficoLeads("chart-leads-evolucao-sub", "Novos cadastros na base nos últimos 12 meses");
+
+  const contagemTipo = Object.fromEntries(Object.keys(LEAD_TYPE_LABELS).map(key => [key, 0]));
+  leads.forEach(lead => {
+    if (Object.prototype.hasOwnProperty.call(contagemTipo, lead.tipo_atendimento)) contagemTipo[lead.tipo_atendimento]++;
+  });
+  criarGraficoDashboard("chart-leads-tipo", {
+    type:"doughnut",
+    data:{
+      labels:Object.keys(contagemTipo).map(key => LEAD_TYPE_LABELS[key]),
+      datasets:[{ data:Object.values(contagemTipo), backgroundColor:["#0C3B2C", "#4C6EF5", "#7FAF8C"], borderWidth:2, borderColor:"#fff" }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:"62%", plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12, font:{ size:11 } } } } }
+  });
+
+  const contagemStatus = Object.fromEntries(Object.keys(LEAD_STATUS_LABELS).map(key => [key, 0]));
+  leads.forEach(lead => {
+    const status = Object.prototype.hasOwnProperty.call(contagemStatus, lead.status) ? lead.status : "novo";
+    contagemStatus[status]++;
+  });
+  criarGraficoDashboard("chart-leads-status", {
+    type:"bar",
+    data:{
+      labels:Object.keys(contagemStatus).map(key => LEAD_STATUS_LABELS[key]),
+      datasets:[{ label:"Clientes", data:Object.values(contagemStatus), backgroundColor:PALETA_GRAFICOS.slice(0, 5), borderRadius:6, maxBarThickness:42 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  });
+
+  const hoje = new Date();
+  const meses = [];
+  for (let i = 11; i >= 0; i--) {
+    const data = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+    meses.push({ chave:`${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`, data });
+  }
+  const contagemMes = {};
+  leads.forEach(lead => {
+    const valor = lead.created_at || lead.criado_em;
+    if (!valor) return;
+    const data = new Date(valor);
+    if (Number.isNaN(data.getTime())) return;
+    const chave = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
+    contagemMes[chave] = (contagemMes[chave] || 0) + 1;
+  });
+  const formatoMes = new Intl.DateTimeFormat("pt-BR", { month:"short" });
+  criarGraficoDashboard("chart-leads-evolucao", {
+    type:"line",
+    data:{
+      labels:meses.map(({ data }) => `${formatoMes.format(data).replace(".", "").replace(/^./, c => c.toLocaleUpperCase("pt-BR"))}/${String(data.getFullYear()).slice(-2)}`),
+      datasets:[{ label:"Novos clientes", data:meses.map(({ chave }) => contagemMes[chave] || 0), borderColor:"#4C6EF5", backgroundColor:"rgba(76,110,245,.12)", fill:true, tension:.3, pointRadius:3, pointBackgroundColor:"#4C6EF5" }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  });
 }
 
 function renderizarDashboard() {
@@ -5402,6 +5510,7 @@ function renderizarDashboard() {
   renderizarGraficoEvolucao(lista);
   renderizarGraficoCidades(lista);
   renderizarGraficoTopViews(lista);
+  renderizarGraficosLeadsDashboard(leadsCache);
 
 }
 
@@ -5887,6 +5996,7 @@ sb.auth.onAuthStateChange(
    ============================================================== */
 
 checarSessao();
+carregarLeads().catch(error => console.warn("Não foi possível carregar clientes para o dashboard:", error));
 
 // ==============================================================
 // ALTERNÂNCIA DE ABAS
