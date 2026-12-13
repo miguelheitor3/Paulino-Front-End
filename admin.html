@@ -632,6 +632,51 @@ tr:last-child td{
   display:block;
 }
 
+.dashboard-layout{
+  display:grid;
+  grid-template-columns:190px minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+}
+
+.dashboard-side-nav{
+  position:sticky;
+  top:18px;
+  display:grid;
+  gap:7px;
+  padding:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.dashboard-side-nav button{
+  padding:11px 12px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ink-soft);
+  text-align:left;
+  font:700 13px Archivo,sans-serif;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+
+.dashboard-side-nav button:hover,
+.dashboard-side-nav button.active{
+  background:#e8efea;
+  color:var(--green);
+}
+
+.dashboard-section{display:none;min-width:0;}
+.dashboard-section.active{display:block;}
+
+.dashboard-section-title{
+  margin:0 0 16px;
+  font:700 19px Archivo,sans-serif;
+  color:var(--ink);
+}
+
 /* ============================================================
    DASHBOARD — KPIs
    ============================================================ */
@@ -678,6 +723,19 @@ tr:last-child td{
 
 .kpi-card.red::before{
   background:var(--red);
+}
+
+.kpi-card.storage::before{
+  background:#d89b18;
+}
+
+.kpi-card.storage{
+  background:#fffaf0;
+  border-color:#eed99d;
+}
+
+.kpi-card.storage .kpi-icon{
+  opacity:.75;
 }
 
 .kpi-icon{
@@ -777,6 +835,10 @@ tr:last-child td{
   .charts-grid{
     grid-template-columns:1fr;
   }
+
+  .dashboard-layout{grid-template-columns:1fr;gap:12px;}
+  .dashboard-side-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .dashboard-side-nav button{text-align:center;padding:10px 6px;}
 
 }
 
@@ -1065,18 +1127,22 @@ tr:last-child td{
   <div class="tab-panel active" id="tab-dashboard">
 
     <div class="dash-topo">
-      <p>Visão geral em tempo real da carteira de imóveis, atualizada automaticamente a cada carregamento.</p>
+      <p>Indicadores da carteira e dos clientes, atualizados ao carregar o painel.</p>
     </div>
+
+    <div class="dashboard-layout">
+      <nav class="dashboard-side-nav" aria-label="Seções do dashboard">
+        <button class="active" type="button" data-dashboard-section="overview">📊 Visão geral</button>
+        <button type="button" data-dashboard-section="properties">🏠 Imóveis</button>
+        <button type="button" data-dashboard-section="clients">👥 Clientes</button>
+      </nav>
+
+      <div class="dashboard-content">
+        <section class="dashboard-section active" id="dashboard-section-overview">
+          <h2 class="dashboard-section-title">Visão geral</h2>
 
     <!-- KPIs -->
     <div class="kpi-grid">
-
-      <div class="kpi-card">
-        <span class="kpi-icon">☁️</span>
-        <div class="kpi-label">Armazenamento Cloudflare R2</div>
-        <div class="kpi-value" id="kpi-r2-storage">Carregando…</div>
-        <div class="kpi-sub" id="kpi-r2-storage-sub">Uso atual dos buckets do site · franquia R2 de 10 GB-mês</div>
-      </div>
 
       <div class="kpi-card">
         <span class="kpi-icon">🏘️</span>
@@ -1107,21 +1173,25 @@ tr:last-child td{
       </div>
 
       <div class="kpi-card">
-        <span class="kpi-icon">📈</span>
-        <div class="kpi-label">Ticket médio</div>
-        <div class="kpi-value" id="kpi-ticket-medio">—</div>
-        <div class="kpi-sub">Preço médio dos disponíveis</div>
-      </div>
-
-      <div class="kpi-card">
         <span class="kpi-icon">👁️</span>
         <div class="kpi-label">Visualizações totais</div>
         <div class="kpi-value" id="kpi-views">—</div>
         <div class="kpi-sub">Soma de todos os imóveis</div>
       </div>
 
+      <div class="kpi-card storage">
+        <span class="kpi-icon">☁️</span>
+        <div class="kpi-label">Armazenamento</div>
+        <div class="kpi-value" id="kpi-r2-storage">Carregando…</div>
+        <div class="kpi-sub" id="kpi-r2-storage-sub">Uso atual dos buckets do site · franquia R2 de 10 GB-mês</div>
+      </div>
+
     </div>
 
+        </section>
+
+        <section class="dashboard-section" id="dashboard-section-properties">
+          <h2 class="dashboard-section-title">Imóveis</h2>
     <!-- Gráficos -->
     <div class="charts-grid">
 
@@ -1195,6 +1265,10 @@ tr:last-child td{
 
     </div>
 
+        </section>
+
+        <section class="dashboard-section" id="dashboard-section-clients">
+          <h2 class="dashboard-section-title">Clientes</h2>
     <div class="charts-grid">
 
       <div class="chart-card">
@@ -1225,6 +1299,10 @@ tr:last-child td{
         </div>
       </div>
 
+    </div>
+
+        </section>
+      </div>
     </div>
 
   </div>
@@ -5023,10 +5101,6 @@ function computarKPIsDashboard(lista) {
     0
   );
 
-  const ticketMedio = precosDisponiveis.length
-    ? valorCarteira / precosDisponiveis.length
-    : 0;
-
   const totalViews = lista.reduce(
     (acc, im) => acc + Number(im.visualizacoes || 0),
     0
@@ -5046,7 +5120,6 @@ function computarKPIsDashboard(lista) {
     disponiveis,
     vendidos,
     valorCarteira,
-    ticketMedio,
     totalViews,
     novosNoMes
   };
@@ -5081,8 +5154,6 @@ function renderizarKPIs(kpis) {
   );
 
   setTextoEl("kpi-valor-carteira", formatarMoedaCompacta(kpis.valorCarteira));
-
-  setTextoEl("kpi-ticket-medio", formatarMoedaCompacta(kpis.ticketMedio));
 
   setTextoEl("kpi-views", kpis.totalViews.toLocaleString("pt-BR"));
 
@@ -5484,7 +5555,7 @@ function renderizarGraficosLeadsDashboard(leads, erro = false) {
     type:"doughnut",
     data:{
       labels:Object.keys(contagemTipo).map(key => LEAD_TYPE_LABELS[key]),
-      datasets:[{ data:Object.values(contagemTipo), backgroundColor:["#0C3B2C", "#4C6EF5", "#7FAF8C"], borderWidth:2, borderColor:"#fff" }]
+      datasets:[{ data:Object.values(contagemTipo), backgroundColor:["#0C3B2C", "#3E7C59", "#7FAF8C"], borderWidth:2, borderColor:"#fff" }]
     },
     options:{ responsive:true, maintainAspectRatio:false, cutout:"62%", plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12, font:{ size:11 } } } } }
   });
@@ -5498,7 +5569,7 @@ function renderizarGraficosLeadsDashboard(leads, erro = false) {
     type:"bar",
     data:{
       labels:Object.keys(contagemStatus).map(key => LEAD_STATUS_LABELS[key]),
-      datasets:[{ label:"Clientes", data:Object.values(contagemStatus), backgroundColor:PALETA_GRAFICOS.slice(0, 5), borderRadius:6, maxBarThickness:42 }]
+      datasets:[{ label:"Clientes", data:Object.values(contagemStatus), backgroundColor:["#0C3B2C", "#3E7C59", "#7FAF8C", "#8A6D3B", "#C81E2C"], borderRadius:6, maxBarThickness:42 }]
     },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
   });
@@ -5523,7 +5594,7 @@ function renderizarGraficosLeadsDashboard(leads, erro = false) {
     type:"line",
     data:{
       labels:meses.map(({ data }) => `${formatoMes.format(data).replace(".", "").replace(/^./, c => c.toLocaleUpperCase("pt-BR"))}/${String(data.getFullYear()).slice(-2)}`),
-      datasets:[{ label:"Novos clientes", data:meses.map(({ chave }) => contagemMes[chave] || 0), borderColor:"#4C6EF5", backgroundColor:"rgba(76,110,245,.12)", fill:true, tension:.3, pointRadius:3, pointBackgroundColor:"#4C6EF5" }]
+      datasets:[{ label:"Novos clientes", data:meses.map(({ chave }) => contagemMes[chave] || 0), borderColor:"#3E7C59", backgroundColor:"rgba(62,124,89,.14)", fill:true, tension:.3, pointRadius:3, pointBackgroundColor:"#0C3B2C" }]
     },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
   });
@@ -6060,6 +6131,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (targetTab === "leads" && !leadsCarregados) {
         carregarLeads();
       }
+    });
+  });
+
+  const dashboardButtons = document.querySelectorAll("[data-dashboard-section]");
+  const dashboardSections = document.querySelectorAll(".dashboard-section");
+  dashboardButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.dashboardSection;
+      dashboardButtons.forEach(item => item.classList.toggle("active", item === button));
+      dashboardSections.forEach(section => section.classList.toggle("active", section.id === `dashboard-section-${target}`));
+      requestAnimationFrame(() => Object.values(graficosDashboard).forEach(chart => chart.resize()));
     });
   });
 });
