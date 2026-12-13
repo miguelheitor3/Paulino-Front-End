@@ -51,6 +51,21 @@ function validarChave(chave) {
   });
 }
 
+async function calcularUsoBucket(bucket) {
+  let cursor;
+  let bytes = 0;
+  let objetos = 0;
+  do {
+    const pagina = await bucket.list({ limit: 1000, ...(cursor ? { cursor } : {}) });
+    for (const objeto of pagina.objects || []) {
+      bytes += Number(objeto.size) || 0;
+      objetos++;
+    }
+    cursor = pagina.truncated ? pagina.cursor : undefined;
+  } while (cursor);
+  return { bytes, objetos };
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -58,6 +73,27 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/admin/storage-usage") {
+      const auth = await validarAdmin(request, env);
+      if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+      try {
+        const [publico, privado] = await Promise.all([
+          calcularUsoBucket(env.IMOVEIS),
+          calcularUsoBucket(env.IMOVEIS_PRIVATE)
+        ]);
+        return responseJson({
+          bytes: publico.bytes + privado.bytes,
+          objects: publico.objetos + privado.objetos,
+          buckets: { imoveis: publico, imoveisPrivado: privado },
+          limitBytes: 10_000_000_000,
+          checkedAt: new Date().toISOString()
+        }, 200, cors);
+      } catch (error) {
+        console.error("Falha ao consultar uso do R2:", error);
+        return responseJson({ error: "Não foi possível consultar o uso do armazenamento R2." }, 500, cors);
+      }
+    }
+
     if (url.pathname.startsWith("/private-objects/")) {
       const auth = await validarAdmin(request, env);
       if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);

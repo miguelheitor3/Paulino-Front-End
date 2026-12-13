@@ -1,5 +1,7 @@
 # Worker para o bucket de mídias R2
 
+O endpoint autenticado `GET /admin/storage-usage` soma o tamanho e a quantidade de objetos dos buckets `imoveis` e `imoveis-privado`; o dashboard usa esses dados para mostrar uma fotografia do armazenamento atual. A franquia R2 é medida em GB-mês, então o percentual apresentado é uma referência calculada sobre o tamanho atual e não substitui o valor oficial de uso/faturamento da conta Cloudflare. Outros buckets da conta não entram nessa soma. Para atualizar o Worker após mudanças, execute `npx wrangler deploy` nesta pasta.
+
 Este Worker é a porta de upload e exclusão do bucket `imoveis`. O bucket continua público somente para leitura pelo domínio `midia.paulinoimobiliaria.com.br`; gravação e exclusão exigem sessão Supabase e um dos e-mails autorizados. Fotos internas ficam no bucket separado `imoveis-privado`, sem domínio público. As rotas `/private-objects/:chave` exigem autenticação de administrador para leitura, upload e exclusão.
 
 ## Preparar e publicar

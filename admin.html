@@ -1072,6 +1072,13 @@ tr:last-child td{
     <div class="kpi-grid">
 
       <div class="kpi-card">
+        <span class="kpi-icon">☁️</span>
+        <div class="kpi-label">Armazenamento Cloudflare R2</div>
+        <div class="kpi-value" id="kpi-r2-storage">Carregando…</div>
+        <div class="kpi-sub" id="kpi-r2-storage-sub">Uso atual dos buckets do site · franquia R2 de 10 GB-mês</div>
+      </div>
+
+      <div class="kpi-card">
         <span class="kpi-icon">🏘️</span>
         <div class="kpi-label">Total de imóveis</div>
         <div class="kpi-value" id="kpi-total">—</div>
@@ -4964,6 +4971,35 @@ function setTextoEl(id, texto) {
 
 }
 
+function formatarBytes(valor) {
+  const bytes = Math.max(0, Number(valor) || 0);
+  const gb = bytes / 1_000_000_000;
+  return `${gb.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GB`;
+}
+
+async function carregarUsoArmazenamentoR2() {
+  const valorEl = document.getElementById("kpi-r2-storage");
+  const subtituloEl = document.getElementById("kpi-r2-storage-sub");
+  if (!valorEl || !subtituloEl) return;
+  try {
+    const { data, error } = await sb.auth.getSession();
+    if (error || !data?.session?.access_token) throw new Error("Entre novamente para consultar o armazenamento.");
+    const resposta = await fetch(`${window.R2_WORKER_URL.replace(/\/$/, "")}/admin/storage-usage`, {
+      headers: { Authorization: `Bearer ${data.session.access_token}` }
+    });
+    const resultado = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw new Error(resultado.error || "Não foi possível consultar o armazenamento.");
+    const limite = Number(resultado.limitBytes) || 10_000_000_000;
+    const percentual = limite ? (Number(resultado.bytes || 0) / limite) * 100 : 0;
+    valorEl.textContent = `${formatarBytes(resultado.bytes)} / ${(limite / 1_000_000_000).toLocaleString("pt-BR")} GB`;
+    const horario = new Intl.DateTimeFormat("pt-BR", { dateStyle:"short", timeStyle:"short" }).format(new Date(resultado.checkedAt));
+    subtituloEl.textContent = `${percentual.toLocaleString("pt-BR", { maximumFractionDigits:1 })}% da franquia como referência · ${(Number(resultado.objects) || 0).toLocaleString("pt-BR")} arquivos · atualizado ${horario}`;
+  } catch (error) {
+    valorEl.textContent = "Indisponível";
+    subtituloEl.textContent = error?.message || "Não foi possível consultar o R2.";
+  }
+}
+
 /* ------------------------------------------------------------
    KPIs
    ------------------------------------------------------------ */
@@ -5511,6 +5547,7 @@ function renderizarDashboard() {
   renderizarGraficoCidades(lista);
   renderizarGraficoTopViews(lista);
   renderizarGraficosLeadsDashboard(leadsCache);
+  carregarUsoArmazenamentoR2();
 
 }
 
