@@ -5060,7 +5060,7 @@ async function carregarUsoArmazenamentoR2() {
     });
     const resultado = await resposta.json().catch(() => ({}));
     if (!resposta.ok) throw new Error(resultado.error || "Não foi possível consultar o armazenamento.");
-    valorEl.textContent = `${formatarBytes(resultado.bytes)} / 10 GB`;
+    valorEl.textContent = `${(Number(resultado.bytes || 0) / 1_000_000_000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 10 GB`;
     subtituloEl.textContent = `${(Number(resultado.objects) || 0).toLocaleString("pt-BR")} arquivos`;
   } catch (error) {
     valorEl.textContent = "Indisponível";
