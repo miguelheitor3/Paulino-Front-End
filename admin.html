@@ -1365,17 +1365,16 @@ tr:last-child td{
       >
 
       <nav class="property-form-tabs" aria-label="Seções do formulário do imóvel">
-        <button class="active" type="button" data-form-section-index="0">🏠 Identificação</button>
-        <button type="button" data-form-section-index="1">📍 Localização</button>
-        <button type="button" data-form-section-index="2">💰 Preço e áreas</button>
-        <button type="button" data-form-section-index="3">📐 Características</button>
-        <button type="button" data-form-section-index="4">✍️ Descrição</button>
-        <button type="button" data-form-section-index="5">📷 Fotos e vídeos</button>
-        <button type="button" data-form-section-index="6">🔒 Foto interna</button>
-        <button type="button" data-form-section-index="7">⚙️ Informações internas</button>
+        <button class="active" type="button" data-form-section-index="0">📍 Localização</button>
+        <button type="button" data-form-section-index="1">💰 Preço e áreas</button>
+        <button type="button" data-form-section-index="2">📐 Características</button>
+        <button type="button" data-form-section-index="3">✍️ Descrição</button>
+        <button type="button" data-form-section-index="4">📷 Fotos e vídeos</button>
+        <button type="button" data-form-section-index="5">🔒 Foto interna</button>
+        <button type="button" data-form-section-index="6">⚙️ Informações internas</button>
       </nav>
 
-      <section class="form-section active">
+      <section class="form-section property-identification">
         <h3 class="form-section-heading"><span>🏠</span>Identificação do imóvel</h3>
 
       <div class="form-grid">
@@ -1423,7 +1422,7 @@ tr:last-child td{
 
       </section>
 
-      <section class="form-section" hidden>
+      <section class="form-section active">
         <h3 class="form-section-heading"><span>📍</span>Localização</h3>
       <div class="form-grid">
 
@@ -2683,7 +2682,7 @@ const app =
 const form =
   document.getElementById("form-imovel");
 
-const secoesFormularioImovel = [...form.querySelectorAll(".form-section")];
+const secoesFormularioImovel = [...form.querySelectorAll(".form-section:not(.property-identification)")];
 const botoesSecaoFormulario = [...form.querySelectorAll("[data-form-section-index]")];
 
 function ativarSecaoFormularioImovel(indice) {
