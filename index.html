@@ -220,6 +220,7 @@
   .tag-fav{position:absolute;top:14px;right:14px;width:32px;height:32px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink-soft);z-index:6;}
   .card-body{padding:18px 20px 20px;}
   .card-price{font-family:'Archivo',sans-serif;font-weight:800;font-size:21px;}
+  .card-price-sub{margin-top:-2px;color:var(--ink-soft);font-size:11px;font-weight:600;}
   .card-code{font-size:11px;color:var(--ink-soft);font-weight:500;margin-top:2px;}
   .card-title{font-size:14px;font-weight:600;margin-top:10px;}
   .card-place{font-size:13px;color:var(--ink-soft);margin-top:2px;}
@@ -443,7 +444,7 @@
           <div class="dropdown-opcao selecionada" data-value="Qualquer">Qualquer</div>
           <div class="dropdown-opcao" data-value="Comprar">Comprar</div>
           <div class="dropdown-opcao" data-value="Alugar">Alugar</div>
-          <div class="dropdown-opcao" data-value="Temporada">Temporada</div>
+          <div class="dropdown-opcao" data-value="Temporada">Temporada (diária)</div>
         </div>
       </div>
       <div class="field dropdown" data-campo="tipo" tabindex="0">
@@ -707,7 +708,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/config.js?v=20260930-r2-live"></script>
-<script src="assets/site.js?v=20260930-r2-live"></script>
+<script src="assets/site.js?v=20261214-diaria"></script>
 <script>
 (() => {
   const convite = document.getElementById("offers-prompt");

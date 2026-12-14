@@ -220,6 +220,7 @@ h2{
   border-radius:10px;
   scrollbar-width:thin;
 }
+.property-form-tabs[hidden]{display:none!important;}
 
 .property-form-tabs button{
   flex:0 0 auto;
@@ -239,6 +240,60 @@ h2{
   background:#e8efea;
   color:var(--green);
 }
+
+.property-form-mode{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 12px auto;
+  color:var(--ink-soft);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.property-form-mode input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:0;
+  padding:0;
+  border:0;
+  opacity:0;
+}
+
+.property-form-mode-switch{
+  position:relative;
+  width:38px;
+  height:22px;
+  flex:0 0 38px;
+  border-radius:999px;
+  background:#c7cfca;
+  transition:background .18s ease;
+}
+
+.property-form-mode-switch::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px #0002;
+  transition:transform .18s ease;
+}
+
+.property-form-mode input:checked + .property-form-mode-switch{background:var(--green);}
+.property-form-mode input:checked + .property-form-mode-switch::after{transform:translateX(16px);}
+.property-form-mode input:focus-visible + .property-form-mode-switch{outline:3px solid #3e7c5955;outline-offset:2px;}
+.form-all-sections .property-form-tabs{display:none;}
+.form-all-sections .form-section[hidden]{display:block!important;}
+.form-all-sections .form-section{margin:18px 0;}
+.form-price-hint{display:block;margin-top:5px;color:var(--ink-soft);font-size:11px;}
 
 .form-section[hidden]{display:none!important;}
 
@@ -1364,6 +1419,12 @@ tr:last-child td{
         id="f-id"
       >
 
+      <label class="property-form-mode" for="formulario-completo-toggle">
+        <input id="formulario-completo-toggle" type="checkbox" aria-label="Mostrar formulário completo, todas as seções juntas">
+        <span class="property-form-mode-switch" aria-hidden="true"></span>
+        <span>Mostrar todas as seções juntas</span>
+      </label>
+
       <nav class="property-form-tabs" aria-label="Seções do formulário do imóvel">
         <button class="active" type="button" data-form-section-index="0">📍 Localização</button>
         <button type="button" data-form-section-index="1">💰 Preço e áreas</button>
@@ -1434,7 +1495,7 @@ tr:last-child td{
 
             <option value="Comprar">Comprar</option>
             <option value="Alugar">Alugar</option>
-            <option value="Temporada">Temporada</option>
+            <option value="Temporada">Temporada (aluguel diário)</option>
 
           </select>
 
@@ -1516,6 +1577,8 @@ tr:last-child td{
             autocomplete="off"
             placeholder="100.000,00"
           >
+
+          <small class="form-price-hint" id="form-preco-unidade">Selecione “Temporada (aluguel diário)” para anunciar o valor da diária.</small>
 
         </div>
 
@@ -1916,7 +1979,7 @@ tr:last-child td{
           <option value="">Todas as finalidades</option>
           <option value="Comprar">Comprar</option>
           <option value="Alugar">Alugar</option>
-          <option value="Temporada">Temporada</option>
+          <option value="Temporada">Temporada (diária)</option>
         </select>
 
       </div>
@@ -2030,7 +2093,7 @@ tr:last-child td{
 
 <script src="assets/config.js?v=20261023-leads-v1"></script>
 
-<script src="assets/site.js?v=20260930-r2-live"></script>
+<script src="assets/site.js?v=20261214-diaria"></script>
 
 
 <script>
@@ -2684,15 +2747,27 @@ const form =
 
 const secoesFormularioImovel = [...form.querySelectorAll(".form-section:not(.property-identification)")];
 const botoesSecaoFormulario = [...form.querySelectorAll("[data-form-section-index]")];
+const formularioCompletoToggle = document.getElementById("formulario-completo-toggle");
+const navegacaoSecoesFormulario = form.querySelector(".property-form-tabs");
+let indiceSecaoFormularioAtiva = 0;
 
 function ativarSecaoFormularioImovel(indice) {
-  secoesFormularioImovel.forEach((secao, i) => { secao.hidden = i !== indice; });
+  indiceSecaoFormularioAtiva = indice;
+  const mostrarTodas = Boolean(formularioCompletoToggle?.checked);
+  form.classList.toggle("form-all-sections", mostrarTodas);
+  if (navegacaoSecoesFormulario) navegacaoSecoesFormulario.hidden = mostrarTodas;
+  secoesFormularioImovel.forEach((secao, i) => { secao.hidden = !mostrarTodas && i !== indice; });
   botoesSecaoFormulario.forEach((botao, i) => {
     const ativa = i === indice;
     botao.classList.toggle("active", ativa);
     botao.setAttribute("aria-current", ativa ? "step" : "false");
   });
 }
+
+formularioCompletoToggle?.addEventListener("change", () => {
+  ativarSecaoFormularioImovel(indiceSecaoFormularioAtiva);
+});
+ativarSecaoFormularioImovel(indiceSecaoFormularioAtiva);
 
 botoesSecaoFormulario.forEach(botao => {
   botao.addEventListener("click", () => {
@@ -2738,7 +2813,10 @@ function montarDescricaoImovel() {
   const construcao = valor("area_construida_m2");
   const linhas = [titulo || `${valor("tipo").toLocaleUpperCase("pt-BR")} ${finalidade === "Comprar" ? "À VENDA" : finalidade === "Alugar" ? "PARA LOCAÇÃO" : "PARA TEMPORADA"}`];
   if (bairro || cidade) linhas.push(`Bairro: ${[bairro, cidade].filter(Boolean).join(", ")}`);
-  if (preco != null) linhas.push(`💰 ${finalidade === "Alugar" ? "Aluguel" : "Valor"}: ${Number(preco).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}`);
+  if (preco != null) {
+    const rotuloPreco = finalidade === "Alugar" ? "Aluguel mensal" : finalidade === "Temporada" ? "Diária" : "Valor";
+    linhas.push(`💰 ${rotuloPreco}: ${Number(preco).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}`);
+  }
   const areas = [];
   if (terreno) areas.push(`Terreno: ${terreno}m²`);
   if (construcao) areas.push(`Construção: ${construcao}m²`);
@@ -2757,7 +2835,7 @@ function montarDescricaoImovel() {
   const chamada = document.getElementById("f-chamada").value.trim();
   if (chamada) linhas.push(`\n📍 ${chamada}`);
   linhas.push("\n🌐 Visite nosso site: www.paulinoimobiliaria.com.br", "📞 Agende sua visita!");
-  if (finalidade === "Alugar") {
+  if (finalidade === "Alugar" || finalidade === "Temporada") {
     linhas.push("(35) 3266-1985", "(35) 9 9884-8963");
   } else {
     linhas.push("(35) 9-9915-8800 - Antonio Corretor", "(35) 9-9823-0122 - Sandra", "(35) 9-9884-0518 - Vendas", "(35) 9 9899-0540 - Thomas");
@@ -3675,6 +3753,15 @@ if (window.R2_STORAGE_ENABLED) document.getElementById("btn-migrar-r2").style.di
 function atualizarOpcoesCondicionais() {
   const tipo = form.tipo?.value || "";
   const finalidade = form.finalidade?.value || "";
+
+  const ajudaPreco = document.getElementById("form-preco-unidade");
+  if (ajudaPreco) {
+    ajudaPreco.textContent = finalidade === "Temporada"
+      ? "Informe o preço de uma diária."
+      : finalidade === "Alugar"
+        ? "Informe o valor mensal do aluguel."
+        : "Para anúncios de temporada, selecione essa finalidade para informar o valor da diária.";
+  }
 
   const blocoAnimal = document.getElementById("opcao-animal");
   const blocoFinanciamento = document.getElementById("opcao-financiamento");

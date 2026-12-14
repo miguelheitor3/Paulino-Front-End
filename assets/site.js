@@ -222,6 +222,7 @@
     const primeiraFoto = fotos.length ? urlFoto(fotos[0]) : "";
     const urlVideoCapa = videoCapa ? urlFoto(videoCapa) : "";
     const fin = rotuloFinalidade(im.finalidade);
+    const unidadePreco = im.finalidade === "Alugar" ? "valor mensal" : im.finalidade === "Temporada" ? "valor da diária" : "";
     const titulo = escapeHtml(im.titulo || "Imóvel");
     const temCarrossel = fotos.length > 1;
 
@@ -267,6 +268,7 @@
         </div>
         <div class="card-body">
           <div class="card-price">${escapeHtml(fmtPreco(im.preco))}</div>
+          ${unidadePreco ? `<div class="card-price-sub">${unidadePreco}</div>` : ""}
           <div class="card-code">${im.codigo ? "Código " + escapeHtml(im.codigo) : ""}</div>
           <div class="card-title">${titulo}</div>
           <div class="card-place">${escapeHtml([im.condominio, im.bairro, im.distrito, im.cidade].filter(Boolean).join(", "))}</div>

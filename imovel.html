@@ -1016,7 +1016,7 @@
         <div><label>Título</label><input name="titulo" required></div>
         <div><label>Código</label><input name="codigo"></div>
         <div><label>Tipo</label><select name="tipo"><option>Casa</option><option>Apartamento</option><option>Barracão</option><option>Ponto Comercial</option><option>Sítio/Fazenda</option><option>Terreno</option><option>Área de Lazer</option></select></div>
-        <div><label>Finalidade</label><select name="finalidade"><option>Comprar</option><option>Alugar</option><option>Temporada</option></select></div>
+        <div><label>Finalidade</label><select name="finalidade"><option>Comprar</option><option>Alugar</option><option value="Temporada">Temporada (aluguel diário)</option></select></div>
 
         <div class="full editor-check" id="editor-opcao-animal" style="display:none;">
           <input type="checkbox" id="editor-aceita-animal" name="aceita_animal">
@@ -1163,7 +1163,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/config.js?v=20260930-r2-live"></script>
-<script src="assets/site.js?v=20260930-r2-live"></script>
+<script src="assets/site.js?v=20261214-diaria"></script>
 
 <script>
 const params = new URLSearchParams(location.search);
@@ -1398,7 +1398,7 @@ async function carregar(){
         <div>
           <div class="card-preco">
             <div class="preco">${fmtPreco(imovel.preco)}</div>
-            <div class="preco-sub">${fin.texto === "Aluguel" ? "valor mensal" : "valor à vista"}</div>
+            <div class="preco-sub">${fin.texto === "Aluguel" ? "valor mensal" : imovel.finalidade === "Temporada" ? "valor da diária" : "valor à vista"}</div>
 
             <a class="btn-whats" href="${linkWhats}" target="_blank" rel="noopener">Falar no WhatsApp</a>
             <a class="btn-tel" href="tel:3532661985">Ligar (35) 3266-1985</a>
@@ -1521,10 +1521,20 @@ async function compartilharImovel(){
     .filter(Boolean)
     .join(", ");
   const descricao=String(imovelAtual?.descricao||"").trim();
+  let linkSubstituido=false;
+  const descricaoComLink=descricao.split(/\r?\n/).map(linha=>{
+    if(/^\s*🌐\s*Visite nosso site:/i.test(linha)){
+      if(linkSubstituido) return "";
+      linkSubstituido=true;
+      return `🌐 ${url}`;
+    }
+    return linha;
+  }).filter(Boolean).join("\n");
   const texto=[
     `Confira este imóvel: ${titulo}`,
     localidade ? `📍 ${localidade}` : "",
-    descricao ? `\n${descricao}` : ""
+    descricaoComLink ? `\n${descricaoComLink}` : "",
+    linkSubstituido ? "" : `🌐 ${url}`
   ].filter(Boolean).join("\n");
 
   const ehDispositivoMovel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1534,8 +1544,7 @@ async function compartilharImovel(){
     try{
       await navigator.share({
         title:titulo,
-        text:texto,
-        url:url
+        text:texto
       });
       return;
     }catch(error){
@@ -1546,7 +1555,7 @@ async function compartilharImovel(){
   }
 
   // No computador, copia uma mensagem com a localidade e o link do imóvel.
-  const mensagemCompartilhamento=`${texto}\n${url}`;
+  const mensagemCompartilhamento=texto;
   let copiado=false;
 
   try{
