@@ -320,7 +320,7 @@ async function listarCardsSocial(request, env, cors) {
   const auth = await validarAdmin(request, env);
   if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
   try {
-    const { results } = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title
+    const { results } = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title, notes
       FROM social_post_cards ORDER BY id ASC`).all();
     return responseJson({ cards: results || [] }, 200, cors);
   } catch (error) {
@@ -346,12 +346,47 @@ async function criarCardSocial(request, env, cors) {
   try {
     const result = await env.DB.prepare(`INSERT INTO social_post_cards (property_id, property_title)
       VALUES (?, ?)`).bind(propertyId, propertyTitle).run();
-    const card = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title
+    const card = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title, notes
       FROM social_post_cards WHERE id = ?`).bind(result.meta.last_row_id).first();
     return responseJson({ card }, 201, cors);
   } catch (error) {
     console.error("Falha ao criar card de postagem:", error);
     return responseJson({ error: "Não foi possível adicionar o imóvel ao quadro." }, 503, cors);
+  }
+}
+
+async function atualizarAnotacaoCardSocial(request, env, cors, cardId) {
+  const auth = await validarAdmin(request, env);
+  if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+  if (!/^\d{1,12}$/.test(cardId)) return responseJson({ error: "Card não encontrado." }, 404, cors);
+  let body;
+  try { body = await lerJsonLimitado(request); }
+  catch (error) { return responseJson({ error: error.message }, 400, cors); }
+  const notes = String(body?.notes || "").trim();
+  if (notes.length > 2000) return responseJson({ error: "A anotação deve ter até 2.000 caracteres." }, 400, cors);
+  try {
+    const result = await env.DB.prepare("UPDATE social_post_cards SET notes = ? WHERE id = ?")
+      .bind(notes, Number(cardId)).run();
+    if (!result.meta?.changes) return responseJson({ error: "Card não encontrado." }, 404, cors);
+    return responseJson({ ok: true, notes }, 200, cors);
+  } catch (error) {
+    console.error("Falha ao salvar anotação do card:", error);
+    return responseJson({ error: "Não foi possível salvar a anotação." }, 503, cors);
+  }
+}
+
+async function excluirCardSocial(request, env, cors, cardId) {
+  const auth = await validarAdmin(request, env);
+  if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+  if (!/^\d{1,12}$/.test(cardId)) return responseJson({ error: "Card não encontrado." }, 404, cors);
+  try {
+    const result = await env.DB.prepare("DELETE FROM social_post_cards WHERE id = ?")
+      .bind(Number(cardId)).run();
+    if (!result.meta?.changes) return responseJson({ error: "Card não encontrado." }, 404, cors);
+    return responseJson({ ok: true }, 200, cors);
+  } catch (error) {
+    console.error("Falha ao excluir card de postagem:", error);
+    return responseJson({ error: "Não foi possível excluir o card." }, 503, cors);
   }
 }
 
@@ -388,6 +423,10 @@ export default {
     if (request.method === "GET" && path === "/api/admin/leads") return listarLeads(request, env, cors);
     if (request.method === "GET" && path === "/api/admin/social-posts") return listarCardsSocial(request, env, cors);
     if (request.method === "POST" && path === "/api/admin/social-posts") return criarCardSocial(request, env, cors);
+    const socialPostNotesMatch = path.match(/^\/api\/admin\/social-posts\/(\d+)\/notes$/);
+    if (request.method === "PATCH" && socialPostNotesMatch) return atualizarAnotacaoCardSocial(request, env, cors, socialPostNotesMatch[1]);
+    const socialPostDeleteMatch = path.match(/^\/api\/admin\/social-posts\/(\d+)$/);
+    if (request.method === "DELETE" && socialPostDeleteMatch) return excluirCardSocial(request, env, cors, socialPostDeleteMatch[1]);
     const socialPostMatch = path.match(/^\/api\/admin\/social-posts\/(\d+)\/status$/);
     if (request.method === "PATCH" && socialPostMatch) return atualizarStatusCardSocial(request, env, cors, socialPostMatch[1]);
     const offerMatch = path.match(/^\/api\/admin\/leads\/([^/]+)\/offers$/);

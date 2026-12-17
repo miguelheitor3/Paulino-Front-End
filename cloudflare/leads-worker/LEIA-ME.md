@@ -30,6 +30,8 @@ npx wrangler deploy
 
 Cada card recebe um número crescente no D1. A mudança de coluna preserva o número, e a API sempre devolve os cards nessa sequência. A pesquisa e o link manual selecionam um imóvel existente do Supabase; o Worker só recebe o identificador e o título confirmados no painel autenticado.
 
+A migração `0007_social_post_notes.sql` adiciona anotações persistentes aos cards. A interface também permite excluir cards; exclusão não reutiliza nem renumera os números anteriores.
+
 `SUPABASE_ANON_KEY` é usada pelo Worker para validar a sessão no Supabase Auth. Nunca configure a chave `service_role` neste Worker ou no navegador.
 
 ## Rotas
@@ -40,6 +42,8 @@ Cada card recebe um número crescente no D1. A mudança de coluna preserva o nú
 - `GET /api/admin/social-posts`: lista os cards numerados do Kanban de postagens; exige sessão de administrador.
 - `POST /api/admin/social-posts`: adiciona um imóvel cadastrado ao Kanban; exige sessão de administrador.
 - `PATCH /api/admin/social-posts/:id/status`: move um card entre Para Postar, Postado e Arquivo; exige sessão de administrador.
+- `PATCH /api/admin/social-posts/:id/notes`: salva a anotação de um card; exige sessão de administrador.
+- `DELETE /api/admin/social-posts/:id`: exclui um card; exige sessão de administrador.
 - `PATCH /api/admin/leads/:id`: atualiza situação, observações, contato, interesse, preferências e vendedor responsável; exige sessão de administrador.
 - `DELETE /api/admin/leads/:id`: exclui um cadastro mediante confirmação no painel; exige sessão de administrador.
 
