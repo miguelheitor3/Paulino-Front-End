@@ -1002,7 +1002,9 @@ tr:last-child td{
 .social-post-column>header h3{margin:0;color:var(--ink);font:700 14px Archivo,sans-serif;}
 .social-post-column>header span{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e8efea;color:var(--green);font-size:11px;font-weight:800;}
 .social-post-column-cards{display:grid;gap:9px;min-height:110px;}
-.social-post-column[data-social-post-status="arquivo"] .social-post-column-cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-content:start;max-height:620px;overflow:auto;padding-right:3px;}
+.social-post-column[data-social-post-status="arquivo"] .social-post-column-cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-content:start;}
+.social-post-archive-more{display:none;width:100%;margin-top:9px;padding:8px 10px;border:1px solid #dfe6e1;border-radius:8px;background:#fff;color:var(--green);font-size:11px;font-weight:800;cursor:pointer;}
+.social-post-archive-more:hover{background:#edf6ef;}
 .social-post-card{padding:12px;border:1px solid #dfe6e1;border-radius:10px;background:#fff;box-shadow:0 3px 9px #1020180b;cursor:grab;}
 .social-post-card[data-social-post-status="arquivo"]{padding:8px 10px;cursor:pointer;}
 .social-post-card[data-social-post-status="arquivo"] .social-post-card-top{margin-bottom:4px;}
@@ -1013,7 +1015,7 @@ tr:last-child td{
 .social-post-card-actions .social-post-move-label{flex:1;margin:0;padding:0;border:0;}
 .social-post-delete{padding:6px 9px;border:1px solid #f1c7c7;border-radius:7px;background:#fff;color:#a21c25;font-size:11px;font-weight:800;cursor:pointer;}
 .social-post-delete:hover{background:#fff1f1;}
-.social-post-dialog{width:min(640px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #10201835;}
+.social-post-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(640px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #10201835;}
 .social-post-dialog::backdrop{background:#10191480;backdrop-filter:blur(2px);}
 .social-post-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line);}
 .social-post-dialog-head h3{margin:0 0 5px;font:700 18px Archivo,sans-serif;}
@@ -1240,7 +1242,7 @@ tr:last-child td{
     </button>
 
     <button class="tab-btn" type="button" data-tab="social-posts">
-      📣 Kanban de postagens
+      Postagens
     </button>
 
   </div>
@@ -1288,7 +1290,7 @@ tr:last-child td{
     <div class="card-form">
       <div class="social-posts-heading">
         <div>
-          <h2>Quadro de postagens</h2>
+          <h2>Postagens</h2>
           <p class="leads-intro">Arraste os imóveis entre as colunas. Os cards mantêm o número e a ordem em que foram adicionados.</p>
         </div>
         <button class="btn btn-outline" id="btn-atualizar-social-posts" type="button">Atualizar quadro</button>
@@ -1333,6 +1335,7 @@ tr:last-child td{
         <section class="social-post-column" data-social-post-status="arquivo" aria-label="Arquivo">
           <header><h3>Arquivo</h3><span data-social-post-count="arquivo">0</span></header>
           <div class="social-post-column-cards" data-social-post-list="arquivo"><div class="social-post-empty">Arraste cards para esta coluna.</div></div>
+          <button class="social-post-archive-more" type="button" id="social-post-archive-more">Mostrar mais</button>
         </section>
       </div>
       <dialog class="social-post-dialog" id="social-post-dialog" aria-labelledby="social-post-dialog-title">
@@ -2272,6 +2275,8 @@ let imovelSelecionadoSocialPost = null;
 
 let socialPostAbertoId = null;
 
+let socialPostArquivoLimiteVisivel = 8;
+
 let imoveisFiltrados = [];
 
 let carregandoTabela = false;
@@ -2539,22 +2544,32 @@ function renderizarSocialPosts() {
     const todosNessaColuna = cards.filter(card => card.status === status).length;
     if (count) count.textContent = todosNessaColuna.toLocaleString("pt-BR");
     const nessaColuna = filtrados.filter(card => card.status === status);
+    const listaVisivel = status === "arquivo" ? nessaColuna.slice(0, socialPostArquivoLimiteVisivel) : nessaColuna;
     if (!list) return;
     if (!nessaColuna.length) {
       list.innerHTML = `<div class="social-post-empty">${busca ? "Nenhum card corresponde à pesquisa." : "Arraste cards para esta coluna."}</div>`;
-      return;
+    } else {
+      list.innerHTML = listaVisivel.map(card => {
+        const imovel = imoveisCache.find(item => String(item.id) === String(card.property_id));
+        const url = urlCanonicaImovelSocialPost(card.property_id);
+        return `<article class="social-post-card" draggable="true" data-social-post-card-id="${escapeHtml(card.id)}" data-social-post-status="${escapeHtml(card.status)}" aria-label="Card ${escapeHtml(String(card.id))}: ${escapeHtml(card.property_title)}" tabindex="0">
+          <div class="social-post-card-top"><span class="social-post-card-number">#${String(card.id).padStart(4, "0")}</span><span class="social-post-card-date">${escapeHtml(formatarDataLead(card.created_at))}</span></div>
+          <h4>${escapeHtml(card.property_title || "Imóvel")}</h4>
+          <div class="social-post-card-meta">${escapeHtml([imovel?.codigo ? `Cód. ${imovel.codigo}` : "", imovel?.bairro, imovel?.cidade].filter(Boolean).join(" · ") || "Imóvel vinculado pelo link")}</div>
+          <div class="social-post-card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Abrir imóvel ↗</a>
+          <label class="social-post-move-label">Mover para<select class="social-post-move" data-social-post-move-id="${escapeHtml(card.id)}" aria-label="Mover ${escapeHtml(card.property_title)} para outra coluna">${Object.entries(STATUS_SOCIAL_POSTS).map(([value, label]) => `<option value="${value}" ${card.status === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><button class="social-post-delete" type="button" data-action="delete-social-post" data-social-post-id="${escapeHtml(card.id)}">Excluir</button></div>
+        </article>`;
+      }).join("");
     }
-    list.innerHTML = nessaColuna.map(card => {
-      const imovel = imoveisCache.find(item => String(item.id) === String(card.property_id));
-      const url = urlCanonicaImovelSocialPost(card.property_id);
-      return `<article class="social-post-card" draggable="true" data-social-post-card-id="${escapeHtml(card.id)}" data-social-post-status="${escapeHtml(card.status)}" aria-label="Card ${escapeHtml(String(card.id))}: ${escapeHtml(card.property_title)}" tabindex="0">
-        <div class="social-post-card-top"><span class="social-post-card-number">#${String(card.id).padStart(4, "0")}</span><span class="social-post-card-date">${escapeHtml(formatarDataLead(card.created_at))}</span></div>
-        <h4>${escapeHtml(card.property_title || "Imóvel")}</h4>
-        <div class="social-post-card-meta">${escapeHtml([imovel?.codigo ? `Cód. ${imovel.codigo}` : "", imovel?.bairro, imovel?.cidade].filter(Boolean).join(" · ") || "Imóvel vinculado pelo link")}</div>
-        <div class="social-post-card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Abrir imóvel ↗</a>
-        <label class="social-post-move-label">Mover para<select class="social-post-move" data-social-post-move-id="${escapeHtml(card.id)}" aria-label="Mover ${escapeHtml(card.property_title)} para outra coluna">${Object.entries(STATUS_SOCIAL_POSTS).map(([value, label]) => `<option value="${value}" ${card.status === value ? "selected" : ""}>${label}</option>`).join("")}</select></label><button class="social-post-delete" type="button" data-action="delete-social-post" data-social-post-id="${escapeHtml(card.id)}">Excluir</button></div>
-      </article>`;
-    }).join("");
+    if (status === "arquivo") {
+      const more = document.getElementById("social-post-archive-more");
+      if (more) {
+        const temMais = nessaColuna.length > socialPostArquivoLimiteVisivel;
+        const podeRecolher = socialPostArquivoLimiteVisivel > 8;
+        more.style.display = temMais || podeRecolher ? "block" : "none";
+        more.textContent = temMais ? `Mostrar mais (${nessaColuna.length - socialPostArquivoLimiteVisivel})` : "Mostrar menos";
+      }
+    }
   });
 }
 
@@ -2717,6 +2732,19 @@ document.getElementById("form-social-post")?.addEventListener("submit", async ev
 
 document.getElementById("social-post-board-search")?.addEventListener("input", renderizarSocialPosts);
 document.getElementById("btn-atualizar-social-posts")?.addEventListener("click", carregarSocialPosts);
+document.getElementById("social-post-archive-more")?.addEventListener("click", () => {
+  const busca = normalizarTextoLead(document.getElementById("social-post-board-search")?.value || "");
+  const quantidadeNoArquivo = socialPostsCache.filter(card => {
+    if (card.status !== "arquivo") return false;
+    if (!busca) return true;
+    const imovel = imoveisCache.find(item => String(item.id) === String(card.property_id));
+    return normalizarTextoLead(`${card.property_title || ""} ${imovel?.codigo || ""} ${imovel?.bairro || ""} ${imovel?.cidade || ""}`).includes(busca);
+  }).length;
+  socialPostArquivoLimiteVisivel = quantidadeNoArquivo > socialPostArquivoLimiteVisivel
+    ? socialPostArquivoLimiteVisivel + 8
+    : 8;
+  renderizarSocialPosts();
+});
 document.getElementById("social-posts-board")?.addEventListener("click", event => {
   const deleteButton = event.target.closest('[data-action="delete-social-post"]');
   if (deleteButton) { event.stopPropagation(); excluirSocialPost(deleteButton.dataset.socialPostId); return; }
