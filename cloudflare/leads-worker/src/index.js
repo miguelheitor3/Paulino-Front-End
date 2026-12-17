@@ -6,6 +6,7 @@ const PROPERTY_TYPES = new Set([
 const ENTRY_RANGES = new Set(["ate_20_mil", "20_a_50_mil", "50_a_100_mil", "acima_100_mil"]);
 const LEAD_TYPES = new Set(["compra", "aluguel", "financiamento"]);
 const SELLERS = new Set(["Thomas", "Antonio", "Sandra"]);
+const SOCIAL_POST_STATUSES = new Set(["para_postar", "postado", "arquivo"]);
 const MAX_BODY_BYTES = 12_000;
 
 function cpfValido(cpf) {
@@ -315,6 +316,67 @@ async function marcarOfertaEnviada(request, env, cors, leadId) {
   }
 }
 
+async function listarCardsSocial(request, env, cors) {
+  const auth = await validarAdmin(request, env);
+  if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+  try {
+    const { results } = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title
+      FROM social_post_cards ORDER BY id ASC`).all();
+    return responseJson({ cards: results || [] }, 200, cors);
+  } catch (error) {
+    console.error("Falha ao listar cards de postagem:", error);
+    return responseJson({ error: "Não foi possível carregar o quadro de postagens." }, 503, cors);
+  }
+}
+
+async function criarCardSocial(request, env, cors) {
+  const auth = await validarAdmin(request, env);
+  if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+  let body;
+  try { body = await lerJsonLimitado(request); }
+  catch (error) { return responseJson({ error: error.message }, 400, cors); }
+  const propertyId = String(body?.property_id || "").trim();
+  const propertyTitle = String(body?.property_title || "").trim().replace(/\s+/g, " ");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyId)) {
+    return responseJson({ error: "Selecione um imóvel válido do site." }, 400, cors);
+  }
+  if (propertyTitle.length < 1 || propertyTitle.length > 300) {
+    return responseJson({ error: "O título do imóvel é inválido." }, 400, cors);
+  }
+  try {
+    const result = await env.DB.prepare(`INSERT INTO social_post_cards (property_id, property_title)
+      VALUES (?, ?)`).bind(propertyId, propertyTitle).run();
+    const card = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title
+      FROM social_post_cards WHERE id = ?`).bind(result.meta.last_row_id).first();
+    return responseJson({ card }, 201, cors);
+  } catch (error) {
+    console.error("Falha ao criar card de postagem:", error);
+    return responseJson({ error: "Não foi possível adicionar o imóvel ao quadro." }, 503, cors);
+  }
+}
+
+async function atualizarStatusCardSocial(request, env, cors, cardId) {
+  const auth = await validarAdmin(request, env);
+  if (!auth.ok) return responseJson({ error: auth.error }, auth.status, cors);
+  if (!/^\d{1,12}$/.test(cardId)) return responseJson({ error: "Card não encontrado." }, 404, cors);
+  let body;
+  try { body = await lerJsonLimitado(request); }
+  catch (error) { return responseJson({ error: error.message }, 400, cors); }
+  const status = String(body?.status || "");
+  if (!SOCIAL_POST_STATUSES.has(status)) return responseJson({ error: "Selecione uma coluna válida." }, 400, cors);
+  try {
+    const result = await env.DB.prepare("UPDATE social_post_cards SET status = ? WHERE id = ?")
+      .bind(status, Number(cardId)).run();
+    if (!result.meta?.changes) return responseJson({ error: "Card não encontrado." }, 404, cors);
+    const card = await env.DB.prepare(`SELECT id, created_at, status, property_id, property_title
+      FROM social_post_cards WHERE id = ?`).bind(Number(cardId)).first();
+    return responseJson({ card }, 200, cors);
+  } catch (error) {
+    console.error("Falha ao mover card de postagem:", error);
+    return responseJson({ error: "Não foi possível mover o card." }, 503, cors);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -324,6 +386,10 @@ export default {
     if (request.method === "POST" && path === "/api/leads") return criarLead(request, env, cors);
     if (request.method === "POST" && path === "/api/admin/leads") return criarLeadManual(request, env, cors);
     if (request.method === "GET" && path === "/api/admin/leads") return listarLeads(request, env, cors);
+    if (request.method === "GET" && path === "/api/admin/social-posts") return listarCardsSocial(request, env, cors);
+    if (request.method === "POST" && path === "/api/admin/social-posts") return criarCardSocial(request, env, cors);
+    const socialPostMatch = path.match(/^\/api\/admin\/social-posts\/(\d+)\/status$/);
+    if (request.method === "PATCH" && socialPostMatch) return atualizarStatusCardSocial(request, env, cors, socialPostMatch[1]);
     const offerMatch = path.match(/^\/api\/admin\/leads\/([^/]+)\/offers$/);
     if (request.method === "PATCH" && offerMatch) return marcarOfertaEnviada(request, env, cors, offerMatch[1]);
     const match = path.match(/^\/api\/admin\/leads\/([^/]+)$/);

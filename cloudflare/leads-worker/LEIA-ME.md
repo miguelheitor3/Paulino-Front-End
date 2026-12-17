@@ -1,6 +1,6 @@
 # API de clientes e interessados
 
-Worker separado do serviço que atende às mídias no Cloudflare R2. Ele grava em D1 os interessados do formulário de financiamento e os contatos registrados manualmente pela equipe; imóveis e sessões continuam no Supabase.
+Worker separado do serviço que atende às mídias no Cloudflare R2. Ele grava em D1 os interessados do formulário de financiamento, os contatos registrados manualmente pela equipe e os cards do Kanban de postagens; imóveis e sessões continuam no Supabase.
 
 ## Configuração inicial
 
@@ -21,6 +21,15 @@ O formulário aceita até cinco envios por endereço de rede a cada dez minutos;
 
 A migração `0005_financing_profile_and_property_offers.sql` acrescenta CPF e as novas respostas do formulário de financiamento, além do histórico manual de imóveis sinalizados como enviados para cada cliente. Ao atualizar uma instalação existente, aplique a migração pendente antes de publicar o Worker e o site: `npx wrangler d1 migrations apply paulino-financiamento-leads --remote`. O CPF é exibido apenas no editor autenticado do painel; mantenha o acesso administrativo restrito.
 
+A migração `0006_social_post_cards.sql` cria o armazenamento dos cards do Kanban. Para ativar a nova aba, aplique as migrações pendentes e publique o Worker atualizado nesta pasta:
+
+```powershell
+npx wrangler d1 migrations apply paulino-financiamento-leads --remote
+npx wrangler deploy
+```
+
+Cada card recebe um número crescente no D1. A mudança de coluna preserva o número, e a API sempre devolve os cards nessa sequência. A pesquisa e o link manual selecionam um imóvel existente do Supabase; o Worker só recebe o identificador e o título confirmados no painel autenticado.
+
 `SUPABASE_ANON_KEY` é usada pelo Worker para validar a sessão no Supabase Auth. Nunca configure a chave `service_role` neste Worker ou no navegador.
 
 ## Rotas
@@ -28,6 +37,9 @@ A migração `0005_financing_profile_and_property_offers.sql` acrescenta CPF e a
 - `POST /api/leads`: recebe cadastros públicos validados de financiamento e de pessoas que querem receber ofertas personalizadas; o cadastro de ofertas exige autorização específica para WhatsApp.
 - `POST /api/admin/leads`: cria um contato manual classificado como compra, aluguel ou financiamento; exige sessão de administrador e confirmação de autorização do cliente.
 - `GET /api/admin/leads`: lista até 500 cadastros, incluindo vendedor responsável e data de criação; exige sessão de administrador.
+- `GET /api/admin/social-posts`: lista os cards numerados do Kanban de postagens; exige sessão de administrador.
+- `POST /api/admin/social-posts`: adiciona um imóvel cadastrado ao Kanban; exige sessão de administrador.
+- `PATCH /api/admin/social-posts/:id/status`: move um card entre Para Postar, Postado e Arquivo; exige sessão de administrador.
 - `PATCH /api/admin/leads/:id`: atualiza situação, observações, contato, interesse, preferências e vendedor responsável; exige sessão de administrador.
 - `DELETE /api/admin/leads/:id`: exclui um cadastro mediante confirmação no painel; exige sessão de administrador.
 

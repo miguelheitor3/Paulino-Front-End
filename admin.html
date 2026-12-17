@@ -973,6 +973,48 @@ tr:last-child td{
 .lead-manual-save{min-height:40px;padding:10px 16px;border:0;border-radius:8px;background:var(--green);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;}
 .lead-manual-save:disabled{opacity:.65;cursor:wait;}
 .lead-list{display:grid;gap:12px;}
+.social-posts-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+.social-posts-heading h2{margin-bottom:5px;}
+.social-post-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px;padding:16px;background:#f8faf8;border:1px solid #dce5df;border-radius:12px;}
+.social-post-field{min-width:0;}
+.social-post-field label,.social-posts-toolbar label{display:block;margin-bottom:5px;color:var(--ink-soft);font-size:11px;font-weight:800;}
+.social-post-field input,.social-posts-toolbar input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:13px Inter,sans-serif;}
+.social-post-search-field{position:relative;}
+.social-post-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;display:none;max-height:300px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 30px #10201820;}
+.social-post-suggestions.open{display:grid;}
+.social-post-suggestion{display:grid;gap:3px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #edf0ed;background:#fff;color:var(--ink);text-align:left;cursor:pointer;}
+.social-post-suggestion:last-child{border-bottom:0;}
+.social-post-suggestion:hover,.social-post-suggestion:focus{background:#f1f6f2;outline:0;}
+.social-post-suggestion strong{font-size:12px;}
+.social-post-suggestion small{color:var(--ink-soft);font-size:10px;}
+.social-post-selected{grid-column:1/-1;min-height:40px;padding:10px 12px;border:1px dashed #cbd9ce;border-radius:8px;background:#fff;color:var(--ink-soft);font-size:12px;}
+.social-post-selected.selected{border-style:solid;border-color:#bdd4c2;background:#edf6ef;color:#185c34;font-weight:700;}
+.social-post-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.social-post-actions small{color:var(--ink-soft);font-size:11px;}
+.social-post-actions button:disabled{opacity:.55;cursor:not-allowed;}
+.social-posts-toolbar{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.social-posts-toolbar>div{min-width:min(360px,100%);}
+.social-posts-toolbar>span{padding-bottom:10px;color:var(--ink-soft);font-size:12px;}
+.social-posts-board{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:14px;overflow-x:auto;align-items:start;padding-bottom:8px;}
+.social-post-column{min-width:260px;padding:12px;border:1px solid #dfe6e1;border-radius:12px;background:#f6f8f6;transition:background .15s,border-color .15s;}
+.social-post-column.drag-over{border-color:#7faf8c;background:#edf6ef;}
+.social-post-column>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:3px 2px 10px;border-bottom:1px solid #dfe6e1;}
+.social-post-column>header h3{margin:0;color:var(--ink);font:700 14px Archivo,sans-serif;}
+.social-post-column>header span{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e8efea;color:var(--green);font-size:11px;font-weight:800;}
+.social-post-column-cards{display:grid;gap:9px;min-height:110px;}
+.social-post-card{padding:12px;border:1px solid #dfe6e1;border-radius:10px;background:#fff;box-shadow:0 3px 9px #1020180b;cursor:grab;}
+.social-post-card:active{cursor:grabbing;}
+.social-post-card.dragging{opacity:.45;}
+.social-post-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;}
+.social-post-card-number{color:var(--green);font:800 12px Archivo,sans-serif;}
+.social-post-card-date{color:var(--ink-soft);font-size:10px;text-align:right;}
+.social-post-card h4{margin:0 0 5px;color:var(--ink);font:700 13px Archivo,sans-serif;line-height:1.35;}
+.social-post-card-meta{margin-bottom:10px;color:var(--ink-soft);font-size:11px;line-height:1.45;}
+.social-post-card a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:11px;font-weight:800;text-decoration:none;}
+.social-post-card a:hover{text-decoration:underline;}
+.social-post-move-label{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:9px;border-top:1px solid #edf0ed;color:var(--ink-soft);font-size:10px;font-weight:700;}
+.social-post-move{min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:11px Inter,sans-serif;}
+.social-post-empty{display:grid;place-items:center;min-height:100px;padding:14px;border:1px dashed #d7dfd9;border-radius:9px;color:#7a857e;font-size:11px;text-align:center;}
 .lead-card{overflow:hidden;background:#fff;border:1px solid #dce5df;border-radius:14px;box-shadow:0 5px 18px rgba(12,59,44,.07);}
 .lead-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(110deg,#f1f6f2,#fbfcfb);border-bottom:1px solid var(--line);}
 .lead-identity{display:flex;align-items:center;gap:9px;min-width:0;}
@@ -1070,6 +1112,15 @@ tr:last-child td{
 @media(max-width:760px){.lead-manual-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.lead-card-head{align-items:flex-start;padding:15px}.lead-head-meta{width:100%;padding-left:54px}.lead-card-grid{padding:13px 14px 0}.lead-card-actions{grid-template-columns:1fr;padding:14px}.lead-card-actions textarea{min-height:70px}.leads-toolbar input{min-width:0;width:100%}.lead-manual-form{grid-template-columns:1fr}.lead-manual-full{grid-column:auto}.lead-manual-actions{align-items:stretch;flex-direction:column}.lead-manual-actions button{width:100%}.lead-edit-wrap{margin:0 14px}.lead-edit-grid{grid-template-columns:1fr}.lead-edit-actions{align-items:stretch;flex-direction:column}.lead-edit-actions button{width:100%}.lead-picker-grid{grid-template-columns:1fr}.lead-picker-items{min-height:120px;max-height:27vh}.lead-picker-footer{align-items:stretch;flex-direction:column}.lead-picker-footer a{width:100%}.lead-card-offer-toolbar{padding:12px 14px 0}.lead-card-offer-button{width:100%}}
 
+@media(max-width:560px){
+  .social-post-form{grid-template-columns:1fr;}
+  .social-post-selected,.social-post-actions{grid-column:1;}
+  .social-post-actions{align-items:stretch;flex-direction:column;}
+  .social-post-actions button{width:100%;}
+  .social-posts-toolbar>div{width:100%;min-width:0;}
+  .social-posts-toolbar>span{padding-bottom:0;}
+}
+
 </style>
 
   <link rel="icon" type="image/png" href="assets/logo.png">
@@ -1165,6 +1216,10 @@ tr:last-child td{
       👥 Clientes
     </button>
 
+    <button class="tab-btn" type="button" data-tab="social-posts">
+      📣 Kanban de postagens
+    </button>
+
   </div>
 
   <div class="tab-panel" id="tab-leads">
@@ -1203,6 +1258,60 @@ tr:last-child td{
       </div>
       <div id="leads-status" role="status" aria-live="polite" style="display:none;margin-bottom:12px;"></div>
       <div class="lead-list" id="lista-leads"><div class="lead-empty">Abra esta aba para carregar os cadastros.</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-social-posts">
+    <div class="card-form">
+      <div class="social-posts-heading">
+        <div>
+          <h2>Quadro de postagens</h2>
+          <p class="leads-intro">Arraste os imóveis entre as colunas. Os cards mantêm o número e a ordem em que foram adicionados.</p>
+        </div>
+        <button class="btn btn-outline" id="btn-atualizar-social-posts" type="button">Atualizar quadro</button>
+      </div>
+
+      <form class="social-post-form" id="form-social-post">
+        <div class="social-post-field social-post-search-field">
+          <label for="social-post-property-search">Pesquisar imóvel do site</label>
+          <input id="social-post-property-search" type="search" autocomplete="off" placeholder="Título, código, bairro ou cidade">
+          <div class="social-post-suggestions" id="social-post-property-suggestions" role="listbox" aria-label="Imóveis encontrados"></div>
+        </div>
+        <div class="social-post-field">
+          <label for="social-post-property-url">Ou cole o link do imóvel</label>
+          <input id="social-post-property-url" type="url" inputmode="url" placeholder="https://www.paulinoimobiliaria.com.br/imovel.html?id=...">
+        </div>
+        <div class="social-post-selected" id="social-post-property-selected" aria-live="polite">Selecione um imóvel na pesquisa ou cole o link dele.</div>
+        <div class="social-post-actions">
+          <small>O link precisa apontar para um imóvel cadastrado neste site.</small>
+          <button class="btn btn-green" id="btn-adicionar-social-post" type="submit" disabled>Adicionar ao quadro</button>
+        </div>
+      </form>
+
+      <div id="social-posts-status" role="status" aria-live="polite" style="display:none;margin:0 0 14px;padding:10px 12px;border-radius:7px;"></div>
+
+      <div class="social-posts-toolbar">
+        <div>
+          <label for="social-post-board-search">Pesquisar nos cards</label>
+          <input id="social-post-board-search" type="search" placeholder="Título, código, bairro ou cidade">
+        </div>
+        <span id="social-posts-total"></span>
+      </div>
+
+      <div class="social-posts-board" id="social-posts-board" aria-label="Quadro Kanban de postagens">
+        <section class="social-post-column" data-social-post-status="para_postar" aria-label="Para Postar">
+          <header><h3>Para Postar</h3><span data-social-post-count="para_postar">0</span></header>
+          <div class="social-post-column-cards" data-social-post-list="para_postar"><div class="social-post-empty">Carregando cards…</div></div>
+        </section>
+        <section class="social-post-column" data-social-post-status="postado" aria-label="Postado">
+          <header><h3>Postado</h3><span data-social-post-count="postado">0</span></header>
+          <div class="social-post-column-cards" data-social-post-list="postado"><div class="social-post-empty">Arraste cards para esta coluna.</div></div>
+        </section>
+        <section class="social-post-column" data-social-post-status="arquivo" aria-label="Arquivo">
+          <header><h3>Arquivo</h3><span data-social-post-count="arquivo">0</span></header>
+          <div class="social-post-column-cards" data-social-post-list="arquivo"><div class="social-post-empty">Arraste cards para esta coluna.</div></div>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -2116,6 +2225,12 @@ let leadsCache = [];
 
 let leadsCarregados = false;
 
+let socialPostsCache = [];
+
+let socialPostsCarregados = false;
+
+let imovelSelecionadoSocialPost = null;
+
 let imoveisFiltrados = [];
 
 let carregandoTabela = false;
@@ -2294,6 +2409,245 @@ async function requisicaoLeads(path, options = {}) {
   if (!response.ok) throw new Error(result.error || `Falha ao acessar os cadastros (HTTP ${response.status}).`);
   return result;
 }
+
+const STATUS_SOCIAL_POSTS = {
+  para_postar: "Para Postar",
+  postado: "Postado",
+  arquivo: "Arquivo"
+};
+
+function urlCanonicaImovelSocialPost(imovelId) {
+  return `https://www.paulinoimobiliaria.com.br/imovel.html?id=${encodeURIComponent(imovelId)}`;
+}
+
+function idImovelDaUrlSocialPost(valor) {
+  const entrada = String(valor || "").trim();
+  if (!entrada) return "";
+  let candidata = entrada;
+  if (/^www\./i.test(candidata)) candidata = `https://${candidata}`;
+  let url;
+  try { url = new URL(candidata, window.location.origin); }
+  catch { return ""; }
+  const hostsPermitidos = new Set([window.location.hostname.toLowerCase(), "www.paulinoimobiliaria.com.br", "paulinoimobiliaria.com.br", "localhost", "127.0.0.1"]);
+  if (!hostsPermitidos.has(url.hostname.toLowerCase()) || !/\/imovel\.html$/i.test(url.pathname)) return "";
+  const id = url.searchParams.get("id") || "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : "";
+}
+
+function selecionarImovelParaSocialPost(imovel) {
+  imovelSelecionadoSocialPost = imovel || null;
+  const busca = document.getElementById("social-post-property-search");
+  const link = document.getElementById("social-post-property-url");
+  const preview = document.getElementById("social-post-property-selected");
+  const botao = document.getElementById("btn-adicionar-social-post");
+  const sugestoes = document.getElementById("social-post-property-suggestions");
+  if (sugestoes) { sugestoes.classList.remove("open"); sugestoes.innerHTML = ""; }
+  if (!preview || !botao) return;
+  if (!imovel) {
+    preview.classList.remove("selected");
+    preview.textContent = "Selecione um imóvel na pesquisa ou cole o link dele.";
+    botao.disabled = true;
+    return;
+  }
+  if (busca) busca.value = imovel.titulo || "Imóvel";
+  if (link) link.value = urlCanonicaImovelSocialPost(imovel.id);
+  preview.classList.add("selected");
+  preview.innerHTML = `<strong>${escapeHtml(imovel.titulo || "Imóvel")}</strong>${imovel.codigo ? ` · Cód. ${escapeHtml(imovel.codigo)}` : ""}${[imovel.bairro, imovel.cidade].filter(Boolean).length ? ` · ${escapeHtml([imovel.bairro, imovel.cidade].filter(Boolean).join(", "))}` : ""}`;
+  botao.disabled = false;
+}
+
+function renderizarSugestoesImovelSocialPost(termo) {
+  const container = document.getElementById("social-post-property-suggestions");
+  if (!container) return;
+  const busca = normalizarTextoLead(termo);
+  if (busca.length < 2) { container.classList.remove("open"); container.innerHTML = ""; return; }
+  const encontrados = imoveisCache.filter(imovel => {
+    const texto = normalizarTextoLead(`${imovel.titulo || ""} ${imovel.codigo || ""} ${imovel.bairro || ""} ${imovel.cidade || ""} ${imovel.distrito || ""}`);
+    return texto.includes(busca);
+  }).slice(0, 10);
+  container.innerHTML = encontrados.length
+    ? encontrados.map(imovel => `<button class="social-post-suggestion" type="button" role="option" data-social-property-id="${escapeHtml(imovel.id)}"><strong>${escapeHtml(imovel.titulo || "Imóvel")}</strong><small>${escapeHtml([imovel.codigo ? `Cód. ${imovel.codigo}` : "", imovel.bairro, imovel.cidade].filter(Boolean).join(" · "))}</small></button>`).join("")
+    : `<div class="social-post-empty">Nenhum imóvel encontrado.</div>`;
+  container.classList.add("open");
+}
+
+function mostrarStatusSocialPosts(mensagem, erro = false) {
+  const el = document.getElementById("social-posts-status");
+  if (!el) return;
+  el.textContent = mensagem;
+  el.style.display = "block";
+  el.style.background = erro ? "#fff0f0" : "#eaf4ed";
+  el.style.color = erro ? "var(--red)" : "var(--green)";
+}
+
+function renderizarSocialPosts() {
+  const board = document.getElementById("social-posts-board");
+  if (!board) return;
+  const busca = normalizarTextoLead(document.getElementById("social-post-board-search")?.value || "");
+  const cards = [...socialPostsCache].sort((a, b) => Number(a.id) - Number(b.id));
+  const filtrados = cards.filter(card => {
+    if (!busca) return true;
+    const imovel = imoveisCache.find(item => String(item.id) === String(card.property_id));
+    return normalizarTextoLead(`${card.property_title || ""} ${imovel?.codigo || ""} ${imovel?.bairro || ""} ${imovel?.cidade || ""}`).includes(busca);
+  });
+  const total = document.getElementById("social-posts-total");
+  if (total) total.textContent = busca ? `${filtrados.length} de ${cards.length} cards` : `${cards.length} card(s)`;
+  Object.keys(STATUS_SOCIAL_POSTS).forEach(status => {
+    const list = board.querySelector(`[data-social-post-list="${status}"]`);
+    const count = board.querySelector(`[data-social-post-count="${status}"]`);
+    const todosNessaColuna = cards.filter(card => card.status === status).length;
+    if (count) count.textContent = todosNessaColuna.toLocaleString("pt-BR");
+    const nessaColuna = filtrados.filter(card => card.status === status);
+    if (!list) return;
+    if (!nessaColuna.length) {
+      list.innerHTML = `<div class="social-post-empty">${busca ? "Nenhum card corresponde à pesquisa." : "Arraste cards para esta coluna."}</div>`;
+      return;
+    }
+    list.innerHTML = nessaColuna.map(card => {
+      const imovel = imoveisCache.find(item => String(item.id) === String(card.property_id));
+      const url = urlCanonicaImovelSocialPost(card.property_id);
+      return `<article class="social-post-card" draggable="true" data-social-post-card-id="${escapeHtml(card.id)}" aria-label="Card ${escapeHtml(String(card.id))}: ${escapeHtml(card.property_title)}">
+        <div class="social-post-card-top"><span class="social-post-card-number">#${String(card.id).padStart(4, "0")}</span><span class="social-post-card-date">${escapeHtml(formatarDataLead(card.created_at))}</span></div>
+        <h4>${escapeHtml(card.property_title || "Imóvel")}</h4>
+        <div class="social-post-card-meta">${escapeHtml([imovel?.codigo ? `Cód. ${imovel.codigo}` : "", imovel?.bairro, imovel?.cidade].filter(Boolean).join(" · ") || "Imóvel vinculado pelo link")}</div>
+        <a href="${escapeHtml(url)}" target="_blank" rel="noopener">Abrir imóvel ↗</a>
+        <label class="social-post-move-label">Mover para<select class="social-post-move" data-social-post-move-id="${escapeHtml(card.id)}" aria-label="Mover ${escapeHtml(card.property_title)} para outra coluna">${Object.entries(STATUS_SOCIAL_POSTS).map(([value, label]) => `<option value="${value}" ${card.status === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>
+      </article>`;
+    }).join("");
+  });
+}
+
+async function carregarSocialPosts() {
+  const board = document.getElementById("social-posts-board");
+  if (board && !socialPostsCarregados) board.querySelectorAll(".social-post-empty").forEach(el => { el.textContent = "Carregando cards…"; });
+  try {
+    const result = await requisicaoLeads("/api/admin/social-posts");
+    socialPostsCache = Array.isArray(result.cards) ? result.cards : [];
+    socialPostsCarregados = true;
+    document.getElementById("social-posts-status").style.display = "none";
+    renderizarSocialPosts();
+  } catch (error) {
+    if (board) board.querySelectorAll(".social-post-empty").forEach(el => { el.textContent = error?.message || "Não foi possível carregar o quadro."; });
+    mostrarStatusSocialPosts(error?.message || "Não foi possível carregar o quadro.", true);
+  }
+}
+
+async function moverCardSocialPost(id, novoStatus) {
+  const card = socialPostsCache.find(item => String(item.id) === String(id));
+  if (!card || !Object.prototype.hasOwnProperty.call(STATUS_SOCIAL_POSTS, novoStatus) || card.status === novoStatus) return;
+  const statusAnterior = card.status;
+  card.status = novoStatus;
+  renderizarSocialPosts();
+  try {
+    const result = await requisicaoLeads(`/api/admin/social-posts/${encodeURIComponent(id)}/status`, {
+      method: "PATCH", body: JSON.stringify({ status: novoStatus })
+    });
+    Object.assign(card, result.card || {});
+    renderizarSocialPosts();
+    document.getElementById("social-posts-status").style.display = "none";
+  } catch (error) {
+    card.status = statusAnterior;
+    renderizarSocialPosts();
+    mostrarStatusSocialPosts(error?.message || "Não foi possível mover o card.", true);
+  }
+}
+
+document.getElementById("social-post-property-search")?.addEventListener("input", event => {
+  if (imovelSelecionadoSocialPost && event.target.value !== imovelSelecionadoSocialPost.titulo) selecionarImovelParaSocialPost(null);
+  document.getElementById("social-post-property-url").value = "";
+  renderizarSugestoesImovelSocialPost(event.target.value);
+});
+
+document.getElementById("social-post-property-search")?.addEventListener("focus", event => {
+  renderizarSugestoesImovelSocialPost(event.target.value);
+});
+
+document.getElementById("social-post-property-url")?.addEventListener("input", event => {
+  const id = idImovelDaUrlSocialPost(event.target.value);
+  const imovel = imoveisCache.find(item => String(item.id).toLowerCase() === id.toLowerCase());
+  selecionarImovelParaSocialPost(imovel || null);
+  if (event.target.value && !imovel) {
+    const preview = document.getElementById("social-post-property-selected");
+    preview.classList.remove("selected");
+    preview.textContent = id ? "Esse link não corresponde a um imóvel carregado neste painel." : "Cole o link completo de uma página de imóvel deste site.";
+  }
+});
+
+document.getElementById("social-post-property-suggestions")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-social-property-id]");
+  if (!button) return;
+  const imovel = imoveisCache.find(item => String(item.id) === String(button.dataset.socialPropertyId));
+  if (imovel) selecionarImovelParaSocialPost(imovel);
+});
+
+document.getElementById("form-social-post")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!imovelSelecionadoSocialPost) {
+    mostrarStatusSocialPosts("Pesquise e selecione um imóvel do site ou cole o link válido dele.", true);
+    return;
+  }
+  const button = document.getElementById("btn-adicionar-social-post");
+  button.disabled = true;
+  button.textContent = "Adicionando…";
+  try {
+    const result = await requisicaoLeads("/api/admin/social-posts", {
+      method: "POST",
+      body: JSON.stringify({ property_id: imovelSelecionadoSocialPost.id, property_title: imovelSelecionadoSocialPost.titulo || "Imóvel" })
+    });
+    if (result.card) socialPostsCache.push(result.card);
+    socialPostsCarregados = true;
+    document.getElementById("form-social-post").reset();
+    selecionarImovelParaSocialPost(null);
+    renderizarSocialPosts();
+    mostrarStatusSocialPosts("Imóvel adicionado ao quadro.");
+  } catch (error) {
+    mostrarStatusSocialPosts(error?.message || "Não foi possível adicionar o imóvel ao quadro.", true);
+  } finally {
+    button.textContent = "Adicionar ao quadro";
+    button.disabled = !imovelSelecionadoSocialPost;
+  }
+});
+
+document.getElementById("social-post-board-search")?.addEventListener("input", renderizarSocialPosts);
+document.getElementById("btn-atualizar-social-posts")?.addEventListener("click", carregarSocialPosts);
+
+document.getElementById("social-posts-board")?.addEventListener("dragstart", event => {
+  const card = event.target.closest("[data-social-post-card-id]");
+  if (!card || event.target.closest("a,select,button")) { event.preventDefault(); return; }
+  card.classList.add("dragging");
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", card.dataset.socialPostCardId);
+});
+
+document.getElementById("social-posts-board")?.addEventListener("dragend", () => {
+  document.querySelectorAll(".social-post-card.dragging").forEach(card => card.classList.remove("dragging"));
+  document.querySelectorAll(".social-post-column.drag-over").forEach(column => column.classList.remove("drag-over"));
+});
+
+document.getElementById("social-posts-board")?.addEventListener("dragover", event => {
+  const column = event.target.closest("[data-social-post-status]");
+  if (!column) return;
+  event.preventDefault();
+  column.classList.add("drag-over");
+});
+
+document.getElementById("social-posts-board")?.addEventListener("dragleave", event => {
+  const column = event.target.closest("[data-social-post-status]");
+  if (column && !column.contains(event.relatedTarget)) column.classList.remove("drag-over");
+});
+
+document.getElementById("social-posts-board")?.addEventListener("drop", event => {
+  const column = event.target.closest("[data-social-post-status]");
+  if (!column) return;
+  event.preventDefault();
+  column.classList.remove("drag-over");
+  moverCardSocialPost(event.dataTransfer.getData("text/plain"), column.dataset.socialPostStatus);
+});
+
+document.getElementById("social-posts-board")?.addEventListener("change", event => {
+  const select = event.target.closest("[data-social-post-move-id]");
+  if (select) moverCardSocialPost(select.dataset.socialPostMoveId, select.value);
+});
 
 async function registrarImoveisEnviados(leadId, propertyIds) {
   const ids = [...new Set((propertyIds || []).map(String).filter(Boolean))];
@@ -6282,6 +6636,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (targetTab === "leads" && !leadsCarregados) {
         carregarLeads();
+      }
+      if (targetTab === "social-posts" && !socialPostsCarregados) {
+        carregarSocialPosts();
       }
     });
   });
